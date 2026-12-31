@@ -360,48 +360,7 @@
       </DockPanel>
      </Border>
     </Grid>
-    <Grid x:Name="Send" Visibility="Collapsed" AllowDrop="True" Drop="DropFiles" DragOver="Dragging" Background="#101015">
-     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
-     <StackPanel Margin="0,0,0,22">
-      <TextBlock Style="{StaticResource H1}" Text="An iPhone senden"/>
-      <TextBlock Style="{StaticResource Note}" Margin="0,5" Text="Öffne LocalSend auf dem iPhone und verbinde beide Geräte mit demselben WLAN. Die Dateien bleiben auf dem PC."/>
-     </StackPanel>
-     <Grid Grid.Row="1">
-      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition Width=".74*" MinWidth="326"/></Grid.ColumnDefinitions>
-      <Border Style="{StaticResource Card}">
-       <DockPanel>
-        <StackPanel DockPanel.Dock="Top">
-         <TextBlock Style="{StaticResource H2}">Dateien hier ablegen</TextBlock>
-         <WrapPanel Margin="0,14,0,20"><Button Click="SelectFiles" Content="Dateien wählen"/><Button Style="{StaticResource Link}" Margin="10,0,0,0" Click="ClearSend" Content="Leeren"/></WrapPanel>
-         <Border Background="#24242C" CornerRadius="9" Padding="3">
-          <UniformGrid Rows="1">
-           <RadioButton x:Name="SendVisible" Style="{StaticResource Choice}" Content="Sichtbare Fassung" Checked="SendModeChanged"/>
-           <RadioButton x:Name="SendBundle" Style="{StaticResource Choice}" Content="Alle Dateien" IsChecked="True" Checked="SendModeChanged"/>
-          </UniformGrid>
-         </Border>
-         <TextBlock x:Name="OutgoingCount" FontWeight="SemiBold" Margin="0,15,0,10"/>
-        </StackPanel>
-        <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Note}" Margin="0,15,0,0" Text="LocalSend überträgt Dateien. Live Photos und Apples bearbeitbare Regler werden beim Empfang nicht automatisch zusammengesetzt."/>
-        <ListBox x:Name="OutgoingFiles"/>
-       </DockPanel>
-      </Border>
-      <Border Grid.Column="2" Style="{StaticResource Card}">
-       <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel>
-         <TextBlock Style="{StaticResource H2}" Text="Empfänger"/>
-         <Button Click="DiscoverClick" Margin="0,15,0,8">Im WLAN suchen</Button>
-         <ListBox x:Name="FoundPeers" MaxHeight="110" SelectionChanged="PeerSelected"/>
-         <TextBlock Style="{StaticResource Note}" Margin="0,6,0,6">Oder die lokale IPv4-Adresse aus LocalSend eingeben</TextBlock>
-         <DockPanel><Button DockPanel.Dock="Right" Content="Prüfen" Click="IdentifyClick" Margin="8,0,0,0"/><TextBox x:Name="Address" TextChanged="AddressChanged"/></DockPanel>
-         <TextBlock Style="{StaticResource Note}" x:Name="PeerInfo" Margin="0,14,0,12" Foreground="{StaticResource Good}" Text="HTTPS · Port 53317"/>
-         <TextBlock Style="{StaticResource Note}">PIN, falls in LocalSend eingerichtet</TextBlock>
-         <TextBox x:Name="Pin" MaxLength="20" Margin="0,6,0,19"/>
-         <Button x:Name="SendNow" Style="{StaticResource Primary}" Content="Senden" IsEnabled="False" Click="SendClick"/>
-        </StackPanel>
-       </ScrollViewer>
-      </Border>
-     </Grid>
-    </Grid>
+    <local:SendView x:Name="Send" Visibility="Collapsed" Margin="2,-1,2,0"/>
     <DockPanel x:Name="History" Visibility="Collapsed">
      <TextBlock Style="{StaticResource H1}" DockPanel.Dock="Top" Text="Verlauf" Margin="0,0,0,20"/>
      <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Note}" Margin="0,14" Text="Für jeden Import liegt im Zielordner unter .lichtkaje ein Prüfprotokoll mit Dateinamen und SHA-256-Prüfsummen."/>
@@ -436,7 +395,7 @@
        <TextBlock Style="{StaticResource Note}" Margin="0,9,0,10" Text="Auf dem iPhone unter Einstellungen → Apps → Fotos → Auf Mac oder PC übertragen „Originale behalten“ auswählen. Nur in iCloud vorhandene Originale zuerst herunterladen. USB kann nur erreichbare Dateien sichern."/>
        <TextBlock Style="{StaticResource Note}" Text="Die sichtbare Fassung enthält beispielsweise Zuschnitt und Filter. AAE-Dateien speichern Änderungsdaten. Lichtkaje wendet diese nicht selbst an. Für nachträglich verstellbare Regler die Aufnahme in Apple Fotos behalten."/>
       </StackPanel></Border>
-      <TextBlock Style="{StaticResource Note}" Margin="0,16" Text="Lichtkaje 0.2.0  ·  Windows x64  ·  USB und LocalSend v2"/>
+      <TextBlock Style="{StaticResource Note}" Margin="0,16" Text="Lichtkaje 0.3.0  ·  Windows x64  ·  USB und LocalSend v2"/>
      </StackPanel>
     </ScrollViewer>
    </Grid>

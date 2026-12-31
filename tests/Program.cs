@@ -10,7 +10,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Lichtkaje;
 
-static class Program
+static partial class Program
 {
     static int checks;
     static readonly string Root=Path.GetFullPath(".build/check-"+Guid.NewGuid().ToString("N"));
@@ -42,6 +42,7 @@ static class Program
                 catch(Exception ex){Console.WriteLine("AFC error "+ex);return 1;}
                 return 0;
             }
+            if(args is ["--localsend-cli",var alias] && alias.StartsWith("Lichtkaje-QA-"))return Ui(alias);
             if(args.Contains("--ui"))return Ui();
             Core();
             Send().GetAwaiter().GetResult();
@@ -143,22 +144,47 @@ static class Program
         using var http=new HttpClient(mock){BaseAddress=new Uri("https://127.0.0.1:53317/api/localsend/v2/")};
         var n=await LocalSend.SendCore(http,[Path.Combine(Sample,"IMG_0010.jpg"),Path.Combine(Sample,"IMG_0010.mov")],"1234",_=>{},CancellationToken.None);
         Check(n==1 && mock.Bytes=="xyz","LocalSend sends only accepted bytes");
+        Check(!LocalSend.IsLocalAddress("192.168.1") && !LocalSend.IsLocalAddress("127.0.0.1") &&
+            !LocalSend.IsLocalAddress("192.168.1.1:53317") && LocalSend.IsLocalAddress("192.168.1.2"),"require a complete private IPv4 address");
+        var paths=new[]{Path.Combine(Sample,"IMG_0010.jpg"),Path.Combine(Sample,"IMG_0010.mov")};
+        mock.Bytes=null;
+        mock.Refuse=HttpStatusCode.Unauthorized;
+        try{await LocalSend.SendCore(http,paths,"1234",_=>{},CancellationToken.None);throw new Exception("PIN required");}
+        catch(LocalSend.PinRequiredException){Check(mock.Bytes==null,"no file bytes on PIN challenge");}
+        mock.Refuse=HttpStatusCode.Forbidden;
+        try{await LocalSend.SendCore(http,paths,"1234",_=>{},CancellationToken.None);throw new Exception("refusal ignored");}
+        catch(IOException){Check(mock.Bytes==null,"no file bytes when refused");}
+        mock.Refuse=null;
+        mock.Abort=true;
+        try{await LocalSend.SendCore(http,paths,"1234",_=>{},CancellationToken.None);throw new Exception("cancellation ignored");}
+        catch(OperationCanceledException){Check(mock.Cancelled && mock.Bytes==null,"cancel the session on interrupted upload");}
+        try{await LocalSend.SendCore(http,[paths[0],paths[0]],"",_=>{},CancellationToken.None);throw new Exception("duplicate allowed");}
+        catch(IOException){Check(mock.Bytes==null,"duplicate names blocked before sending");}
     }
     sealed class Receiver:HttpMessageHandler
     {
         public string? Bytes;
+        public HttpStatusCode? Refuse;
+        public bool Abort,Cancelled;
         string? id;
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage req,CancellationToken cancel)
         {
-            if(req.RequestUri!.AbsolutePath.EndsWith("prepare-upload"))
+            if(req.RequestUri!.PathAndQuery=="/api/localsend/v2/cancel?sessionId=s")
+            {
+                Cancelled=true;
+                return new(HttpStatusCode.OK);
+            }
+            if(req.RequestUri.AbsolutePath.EndsWith("prepare-upload"))
             {
                 using var json=JsonDocument.Parse(await req.Content!.ReadAsStringAsync(cancel));
                 var files=json.RootElement.GetProperty("files").EnumerateObject().ToList();
                 Check(files.Count==2 && req.RequestUri.Query=="?pin=1234" && req.Method==HttpMethod.Post,"LocalSend v2 prepare + PIN");
+                if(Refuse is HttpStatusCode status)return new(status);
                 id=files.Single(f=>f.Value.GetProperty("fileName").GetString()!.EndsWith(".jpg")).Name;
                 return new(HttpStatusCode.OK){Content=new StringContent(JsonSerializer.Serialize(new{sessionId="s",files=new Dictionary<string,string>{{id,"key"}}}))};
             }
             Check(req.RequestUri.PathAndQuery==$"/api/localsend/v2/upload?sessionId=s&fileId={id}&token=key","session token");
+            if(Abort)throw new OperationCanceledException();
             Bytes=await req.Content!.ReadAsStringAsync(cancel);
             return new(HttpStatusCode.OK);
         }
@@ -185,7 +211,7 @@ static class Program
         }
     }
 
-    static int Ui()
+    static int Ui(string? cliAlias=null)
     {
         var app=new App {ShutdownMode=ShutdownMode.OnExplicitShutdown};
         app.InitializeComponent();
@@ -212,6 +238,11 @@ static class Program
             {
                 await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
                 Check(app.Windows.Count==1 && app.MainWindow==w,"test host starts just the synthetic window");
+                if(cliAlias!=null)
+                {
+                    await CheckLocalReceiver(w,Control<SendView>("Send"),cliAlias);
+                    return;
+                }
                 Save("home");
                 w.ShowPage(1);w.UpdateLayout();
                 Check(Control<StackPanel>("EmptyLibrary").IsVisible && !Control<Border>("InspectorPanel").IsVisible &&
@@ -281,7 +312,10 @@ static class Program
                 w.ShowPage(4);await Task.Delay(100);Save("settings");
                 w.ShowPage(0);await Task.Delay(120);Save("filled");
                 w.ShowPage(2);await Task.Delay(60);Save("send");
-                w.Width=1060; w.Height=675;w.ShowPage(0);await Task.Delay(180);Save("small");
+                var send=Control<SendView>("Send");
+                await TestSendView(w,send,Save,Sample);
+                w.Width=1060;w.Height=675;await Task.Delay(130);Save("send-small");
+                w.ShowPage(0);await Task.Delay(180);Save("small");
                 w.ShowPage(1);Mode("Grid");await Task.Delay(130);Save("small-grid");
                 Mode("Months");await Task.Delay(120);Save("small-months");
                 Click(PeriodButton("Dezember 2026"));Mode("List");await Task.Delay(150);Save("small-list");

@@ -9,7 +9,7 @@
     <AssemblyName>Lichtkaje</AssemblyName>
     <Product>Lichtkaje</Product>
     <ApplicationIcon>Assets/Lichtkaje.ico</ApplicationIcon>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <Description>Fotos und Videos zwischen iPhone und Windows übertragen</Description>
   </PropertyGroup>
   <ItemGroup>
@@ -17,6 +17,9 @@
     <Using Include="System.Net.Http" />
     <Resource Include="Assets/Amalfi.png" />
     <Resource Include="Assets/Lichtkaje.png" />
+    <Resource Include="Assets/LocalSend.png" />
+    <Resource Include="Assets/AppStore.qr" />
+    <InternalsVisibleTo Include="Tests" />
     <PackageReference Include="MediaDevices" Version="2.0.0" />
     <PackageReference Include="iMobileDevice-net" Version="1.3.17" GeneratePathProperty="true" ExcludeAssets="all" />
     <NativeFile Include="imobiledevice.dll;libcrypto-1_1-x64.dll;libssl-1_1-x64.dll;plist.dll;usbmuxd.dll;vcruntime140.dll"/>

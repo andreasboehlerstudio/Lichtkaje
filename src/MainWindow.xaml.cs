@@ -22,9 +22,7 @@ public partial class MainWindow : Window
     readonly string config=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Lichtkaje","settings.json");
     Preferences prefs=new();
     ISource? current;
-    List<Asset> all=[], visible=[], toSend=[];
-    string[] sendPaths=[];
-    Peer? peer;
+    List<Asset> all=[], visible=[];
     CancellationTokenSource? active;
     CancellationTokenSource previews=new();
     readonly SemaphoreSlim io=new(1,1);
@@ -67,7 +65,6 @@ public partial class MainWindow : Window
         DestinationChanged();
         Filter();
         RefreshSelection();
-        UpdateOutgoing();
         ShowPage(0);
         if(!test) Loaded+=async (_,_)=>await Detect();
     }
@@ -186,7 +183,7 @@ public partial class MainWindow : Window
         Bar.Value=u.Percent;
         WorkStatus.Text=u.Total<=0?"":$"{u.Percent:0} %   ·   {Fmt.Size(u.Done)} von {Fmt.Size(u.Total)}   ·   {u.Count} / {u.Files} Dateien";
     }
-    async Task<bool> Busy(string title,Func<CancellationToken,Task> run)
+    async Task<bool> Busy(string title,Func<CancellationToken,Task> run,bool propagate=false)
     {
         if(active!=null)return false;
         using var cts=new CancellationTokenSource();
@@ -197,16 +194,19 @@ public partial class MainWindow : Window
         Overlay.Visibility=Visibility.Visible;Pages.IsEnabled=Navigation.IsEnabled=false;
         StopButton.Focus();
         try { await run(cts.Token);return true; }
-        catch(OperationCanceledException)
+        catch(OperationCanceledException ex) when(propagate && !cts.IsCancellationRequested)
+        {
+            throw new TimeoutException("LocalSend hat nicht rechtzeitig geantwortet.",ex);
+        }
+        catch(OperationCanceledException) when(!propagate)
         {
             string reason=cts.IsCancellationRequested?"Abgebrochen":"Zeitüberschreitung";
             Record(title+" · "+reason,"Bereits abgeschlossene Kopien bleiben erhalten.");
             Info(reason+". Bereits abgeschlossene Kopien bleiben erhalten. Bei einem USB-Import kannst du dieselbe Auswahl erneut starten.");
         }
-        catch(Exception ex)
+        catch(Exception ex) when(!propagate)
         {
-            var msg=ex is DllNotFoundException ? "Apple-Komponenten nicht verfügbar. Verwende Windows-USB oder prüfe Apple-Geräte für Windows.\n"+ex.Message :
-                ex is HttpRequestException ? "LocalSend ist nicht erreichbar. Prüfe IP-Adresse, WLAN, HTTPS und Port 53317.\n"+ex.Message : ex.Message;
+            var msg=ex is DllNotFoundException ? "Apple-Komponenten nicht verfügbar. Verwende Windows-USB oder prüfe Apple-Geräte für Windows.\n"+ex.Message : ex.Message;
             Record(title+" · Angehalten",msg);
             Info(msg+"\n\nBereits geprüfte Dateien bleiben erhalten."+(title.Contains("Entfernen")?" Prüfe den aktuellen Stand auf dem iPhone und im Protokoll.":""));
         }

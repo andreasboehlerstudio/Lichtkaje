@@ -1,0 +1,321 @@
+<UserControl x:Class="Lichtkaje.SendView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ AllowDrop="True" PreviewDragEnter="DragOverFiles" PreviewDragOver="DragOverFiles" PreviewDragLeave="DragLeft" PreviewDrop="FilesDropped"
+ Foreground="#F6F6F8" Background="#101015" FontFamily="Segoe UI" SizeChanged="Resize">
+ <UserControl.Resources>
+  <Style TargetType="Border" x:Key="Step">
+   <Setter Property="Width" Value="26"/><Setter Property="Height" Value="26"/><Setter Property="CornerRadius" Value="13"/>
+   <Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="0,0,10,0"/>
+   <Setter Property="Background" Value="#193D46"/><Setter Property="BorderBrush" Value="#285963"/><Setter Property="BorderThickness" Value="1"/>
+  </Style>
+  <Style x:Key="StepNumber" TargetType="TextBlock">
+   <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="14"/><Setter Property="HorizontalAlignment" Value="Center"/>
+   <Setter Property="Foreground" Value="#62EEFB"/><Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+  <Style TargetType="Button" x:Key="Soft" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Background" Value="#292C36"/><Setter Property="BorderBrush" Value="#50535F"/><Setter Property="Padding" Value="18,9"/>
+   <Setter Property="MinHeight" Value="39"/>
+  </Style>
+  <Style x:Key="SmallIcon" TargetType="TextBlock" BasedOn="{StaticResource Symbol}">
+   <Setter Property="FontSize" Value="15"/><Setter Property="Margin" Value="0,0,8,0"/>
+  </Style>
+  <Style x:Key="Divider" TargetType="Border"><Setter Property="Height" Value="1"/><Setter Property="Background" Value="#30313A"/></Style>
+  <Style x:Key="PanelBox" TargetType="Border" BasedOn="{StaticResource Card}">
+   <Setter Property="Background" Value="#1B1C23"/><Setter Property="BorderBrush" Value="#292B36"/><Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="Padding" Value="21,17,21,17"/>
+  </Style>
+  <DataTemplate x:Key="DropArt">
+   <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
+    <Canvas Width="174" Height="103">
+     <Border Canvas.Top="20" Canvas.Left="21" Width="83" Height="63" Background="#E739455D" CornerRadius="8" BorderBrush="#8776AAE1" BorderThickness="1" RenderTransformOrigin=".5,.5">
+      <Border.RenderTransform><RotateTransform Angle="-18"/></Border.RenderTransform>
+      <Border Margin="4" CornerRadius="5">
+       <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint=".85,.9"><GradientStop Color="#9485E9"/><GradientStop Color="#373A7C" Offset="1"/></LinearGradientBrush></Border.Background>
+       <Grid ClipToBounds="True"><Ellipse Width="14" Height="14" Fill="#FFCE98" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="9,9,0,0"/>
+        <Path Data="M0,45 L25,24 L55,52 L76,30 V55 H0Z" Fill="#35396D" VerticalAlignment="Bottom"/>
+       </Grid>
+      </Border>
+     </Border>
+     <Border Canvas.Top="17" Canvas.Left="73" Width="79" Height="64" CornerRadius="8" BorderThickness="1" BorderBrush="#76AEBE" RenderTransformOrigin=".5,.5">
+      <Border.RenderTransform><RotateTransform Angle="16"/></Border.RenderTransform>
+      <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#6BD3DD"/><GradientStop Color="#0D425B" Offset="1"/></LinearGradientBrush></Border.Background>
+      <Path Data="M56,22 L56,40 L70,31 Z" Fill="#DEFFFFFF"/>
+     </Border>
+     <Border Width="90" Height="67" Canvas.Top="23" Canvas.Left="42" CornerRadius="8" Padding="4" Background="#F4F7FF" RenderTransformOrigin=".5,.5">
+      <Border.RenderTransform><RotateTransform Angle="-3"/></Border.RenderTransform>
+      <Border.Effect><DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity=".45"/></Border.Effect>
+      <Border CornerRadius="4" RenderOptions.BitmapScalingMode="HighQuality">
+       <Border.Background><ImageBrush ImageSource="Assets/Amalfi.png" Stretch="UniformToFill"/></Border.Background>
+      </Border>
+     </Border>
+     <Border Canvas.Top="62" Canvas.Left="107" Width="38" Height="38" Background="#38E5F6" CornerRadius="19" BorderThickness="3" BorderBrush="#192330">
+      <Path Data="M0,8 H16 M8,0 V16" Stroke="#102635" StrokeThickness="2.3" HorizontalAlignment="Center" VerticalAlignment="Center" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+     </Border>
+    </Canvas>
+   </Viewbox>
+  </DataTemplate>
+  <DataTemplate x:Key="PhoneArt">
+   <Viewbox Stretch="Uniform" StretchDirection="DownOnly">
+    <Grid Width="245" Height="156">
+     <Grid.Background><RadialGradientBrush RadiusY=".52" RadiusX=".5"><GradientStop Color="#4122DFE6"/><GradientStop Offset="1" Color="#0014BACB"/></RadialGradientBrush></Grid.Background>
+     <Ellipse Width="154" Height="154" Stroke="#253ECEDD" StrokeThickness="1.2"/>
+     <Ellipse Width="118" Height="118" Stroke="#4746DCE5"/>
+     <Ellipse Width="84" Height="84" Stroke="#654DEEF4"/>
+     <Ellipse Fill="#7DEDF3" Width="6" Height="6" Margin="0,0,100,62"/>
+     <Ellipse Fill="#329CA5" Width="5" Height="5" Margin="143,56,0,0"/>
+     <Ellipse Fill="#3CA8C2" Width="4" Height="4" Margin="115,0,0,102"/>
+     <Border Width="54" Height="99" CornerRadius="12" Background="#10161E" BorderThickness="2" Padding="3">
+      <Border.BorderBrush><LinearGradientBrush StartPoint=".1,0" EndPoint=".65,1"><GradientStop Color="#AAFBFB"/><GradientStop Color="#319BBA" Offset="1"/></LinearGradientBrush></Border.BorderBrush>
+      <Border CornerRadius="7">
+       <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#28596B"/><GradientStop Color="#163343" Offset=".68"/><GradientStop Color="#175B67" Offset="1"/></LinearGradientBrush></Border.Background>
+       <Grid>
+        <Border Background="#10161E" Width="17" Height="5" VerticalAlignment="Top" CornerRadius="3" Margin="0,3"/>
+        <Border Background="#ECFFFC" Height="28" Width="28" CornerRadius="7">
+         <Image Source="Assets/LocalSend.png" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+        </Border>
+        <Border Background="#83CCE1" Width="17" Height="1.5" CornerRadius="1" VerticalAlignment="Bottom" Margin="0,4"/>
+       </Grid>
+      </Border>
+     </Border>
+    </Grid>
+   </Viewbox>
+  </DataTemplate>
+ </UserControl.Resources>
+ <Grid x:Name="Stage">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <DockPanel x:Name="Header" Margin="0,0,0,16">
+   <Button DockPanel.Dock="Right" Style="{StaticResource Link}" Click="Help" Foreground="#CBD1DB" ToolTip="Senden mit LocalSend erklärt">
+    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource SmallIcon}" Text="&#xE897;"/><TextBlock Text="So geht’s"/></StackPanel>
+   </Button>
+   <TextBlock Text="An iPhone senden" Style="{StaticResource H1}"/>
+  </DockPanel>
+  <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="ContentScroller">
+   <Grid x:Name="ContentBody">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+    <Border BorderThickness="1" BorderBrush="#28434E" CornerRadius="16" x:Name="Banner" Padding="24,13" Margin="0,0,0,16">
+     <Border.Background>
+      <LinearGradientBrush StartPoint="0,0" EndPoint="1,.2">
+       <GradientStop Color="#16383F"/><GradientStop Color="#18272F" Offset=".29"/><GradientStop Color="#1C202A" Offset=".77"/><GradientStop Color="#222432" Offset="1"/>
+      </LinearGradientBrush>
+     </Border.Background>
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <Border x:Name="Brand" CornerRadius="19" Width="82" Height="82" VerticalAlignment="Center" Margin="0,0,22,0" Background="#E8FFFB">
+       <Border.Effect><DropShadowEffect Color="#0C161E" BlurRadius="24" Opacity=".35" ShadowDepth="3"/></Border.Effect>
+       <Image Source="Assets/LocalSend.png" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="LocalSend"/>
+      </Border>
+      <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,14,0">
+       <DockPanel>
+        <Border Style="{StaticResource Step}" Background="#19505A" BorderBrush="#39747D"><TextBlock Style="{StaticResource StepNumber}" Text="1"/></Border>
+        <TextBlock x:Name="OpenTitle" FontSize="21" FontWeight="SemiBold" TextWrapping="Wrap" Text="LocalSend auf dem iPhone öffnen"/>
+       </DockPanel>
+       <TextBlock x:Name="WifiNote" Foreground="#D6DEE5" Margin="0,9,0,0" FontSize="14" LineHeight="21" TextWrapping="Wrap" Text="Lass die App geöffnet. PC und iPhone müssen im selben WLAN sein."/>
+       <TextBlock x:Name="PCNote" Foreground="#AABEC8" Margin="0,3,0,0" FontSize="14" TextWrapping="Wrap" Text="Auf dem PC reicht Lichtkaje."/>
+      </StackPanel>
+      <StackPanel Grid.Column="2" Orientation="Horizontal" x:Name="DownloadBlock">
+       <Border Width="1" Height="82" Background="#35414B" Margin="0,0,22,0" x:Name="Divider"/>
+       <StackPanel x:Name="DownloadCaption" VerticalAlignment="Center" Margin="0,0,16,0">
+        <TextBlock FontWeight="SemiBold" FontSize="14" Text="LocalSend installieren"/>
+        <TextBlock Foreground="#B6C2CA" FontSize="13" Margin="0,5,0,6" Text="Mit dem iPhone scannen"/>
+        <Button Click="AppStore" Style="{StaticResource Link}" Padding="0,1" HorizontalAlignment="Left" FontSize="13">
+         <StackPanel Orientation="Horizontal">
+          <TextBlock Text="Zum App Store"/><TextBlock Text="&#xE8A7;" Style="{StaticResource Symbol}" FontSize="12" Margin="7,0,0,0"/>
+         </StackPanel>
+        </Button>
+       </StackPanel>
+       <Button Click="AppStore" Style="{StaticResource Link}" Padding="0" BorderThickness="0" ToolTip="LocalSend im App Store öffnen" AutomationProperties.Name="QR-Code zum App Store">
+        <StackPanel>
+         <Border Background="White" CornerRadius="10">
+          <Image x:Name="QrCode" Width="123" Height="123" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+         </Border>
+         <TextBlock x:Name="CompactStore" Text="App Store ↗" Visibility="Collapsed" FontSize="12" Margin="0,3,0,0" HorizontalAlignment="Center"/>
+        </StackPanel>
+       </Button>
+      </StackPanel>
+     </Grid>
+    </Border>
+    <Grid Grid.Row="1" MinHeight="342" x:Name="Work">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="1.54*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*" MinWidth="308"/></Grid.ColumnDefinitions>
+     <Border Style="{StaticResource PanelBox}" x:Name="FilesPanel">
+      <Grid>
+       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+       <DockPanel>
+        <Button x:Name="Clear" DockPanel.Dock="Right" Style="{StaticResource Link}" Foreground="#BDC3CF" FontSize="13" Content="Auswahl leeren" Visibility="Collapsed" Click="ClearFiles"/>
+        <Border Style="{StaticResource Step}"><TextBlock Style="{StaticResource StepNumber}" Text="2"/></Border>
+        <TextBlock Text="Dateien hinzufügen" Style="{StaticResource H2}"/>
+       </DockPanel>
+       <Grid Grid.Row="1" Margin="0,17,0,15" x:Name="FileArea">
+        <Grid.RowDefinitions><RowDefinition x:Name="DropHeight"/><RowDefinition x:Name="FileListHeight" Height="0"/></Grid.RowDefinitions>
+        <Grid x:Name="DropTarget" Background="Transparent">
+         <Border CornerRadius="13">
+          <Border.Background><RadialGradientBrush Center="0.5,0.42" GradientOrigin="0.5,0.42" RadiusX=".65" RadiusY=".78">
+           <GradientStop Color="#1D3744"/><GradientStop Color="#192631" Offset=".56"/><GradientStop Color="#171C25" Offset="1"/>
+          </RadialGradientBrush></Border.Background>
+         </Border>
+         <Rectangle RadiusX="13" RadiusY="13" Stroke="#4C8999" StrokeThickness="1.4" StrokeDashArray="5,4" Margin="1"/>
+         <Button x:Name="PickFiles" Style="{StaticResource Link}" Background="Transparent" Click="Choose" Padding="0" ToolTip="Dateien im Explorer auswählen" AutomationProperties.Name="Dateien auswählen"/>
+         <Grid IsHitTestVisible="False" Margin="8,12" x:Name="EmptyDrop">
+          <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+          <ContentControl x:Name="DropImage" Content="Art" ContentTemplate="{StaticResource DropArt}" VerticalContentAlignment="Bottom" HorizontalContentAlignment="Center" VerticalAlignment="Bottom"/>
+          <StackPanel Grid.Row="1" Margin="0,11,0,15">
+           <TextBlock x:Name="DropTitle" Text="Fotos und Videos hierher ziehen" FontSize="20" TextAlignment="Center" TextWrapping="Wrap" FontWeight="SemiBold"/>
+           <TextBlock Text="Auch Live Photos und Begleitdateien" Foreground="#B4C1CD" FontSize="14" Margin="0,4,0,0" TextAlignment="Center"/>
+          </StackPanel>
+          <Border Grid.Row="2" BorderThickness="1" BorderBrush="#51606C" Padding="18,10" CornerRadius="8" Background="#293641" VerticalAlignment="Top" HorizontalAlignment="Center">
+           <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xE8B7;" Style="{StaticResource SmallIcon}"/>
+            <TextBlock Text="Dateien auswählen" FontWeight="SemiBold"/>
+           </StackPanel>
+          </Border>
+         </Grid>
+         <StackPanel x:Name="AddMore" IsHitTestVisible="False" Orientation="Horizontal" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center">
+          <TextBlock Text="&#xE710;" Style="{StaticResource SmallIcon}" Foreground="{StaticResource Accent}"/>
+          <TextBlock Text="Weitere Dateien ablegen oder auswählen" Foreground="#70EAF8" FontWeight="SemiBold" FontSize="13"/>
+         </StackPanel>
+        </Grid>
+        <ListBox Grid.Row="1" x:Name="Files" Margin="0,8,0,0" Visibility="Collapsed">
+         <ListBox.Template>
+          <ControlTemplate TargetType="ListBox">
+           <ScrollViewer Focusable="False" CanContentScroll="True" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <ItemsPresenter/>
+           </ScrollViewer>
+          </ControlTemplate>
+         </ListBox.Template>
+         <ListBox.ItemTemplate>
+          <DataTemplate>
+           <Grid Height="42">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="61"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="32"/></Grid.ColumnDefinitions>
+            <Border CornerRadius="6" Width="52" HorizontalAlignment="Left" Background="#2E3442">
+             <Grid>
+              <TextBlock Style="{StaticResource Symbol}" Margin="0" Text="{Binding Symbol}" FontSize="18" HorizontalAlignment="Center" Foreground="#B8CBDF"/>
+              <Border CornerRadius="6" RenderOptions.BitmapScalingMode="HighQuality" Loaded="ThumbnailLoaded"/>
+             </Grid>
+            </Border>
+            <StackPanel Grid.Column="1" Margin="4,0" VerticalAlignment="Center">
+             <TextBlock Text="{Binding File.Name}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" ToolTip="{Binding File.Location}"/>
+             <TextBlock Text="{Binding Type}" FontSize="12" Foreground="{StaticResource Dim}" Margin="0,2,0,0"/>
+            </StackPanel>
+            <TextBlock Text="{Binding Bytes}" Foreground="#BDC1CC" FontSize="13" Grid.Column="2" Margin="6,0,10,0"/>
+            <Button Grid.Column="3" Style="{StaticResource Link}" ToolTip="Aus der Auswahl entfernen" Foreground="#A9ACB9" Click="Remove" AutomationProperties.Name="Aus der Auswahl entfernen">
+             <TextBlock Style="{StaticResource Symbol}" Margin="0" Text="&#xE711;" FontSize="12"/>
+            </Button>
+           </Grid>
+          </DataTemplate>
+         </ListBox.ItemTemplate>
+        </ListBox>
+       </Grid>
+       <Grid Grid.Row="2">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Border Background="#13151D" CornerRadius="10" Padding="3">
+         <UniformGrid Rows="1">
+          <RadioButton x:Name="Bundle" IsChecked="True" Style="{StaticResource Choice}" Content="Alle Dateien" Checked="ModeChanged"/>
+          <RadioButton x:Name="Rendered" Style="{StaticResource Choice}" Content="Sichtbare Fassung" Checked="ModeChanged"/>
+         </UniformGrid>
+        </Border>
+        <TextBlock x:Name="ModeNote" Grid.Row="1" Foreground="{StaticResource Dim}" TextWrapping="Wrap" FontSize="13" Margin="1,8,1,1"/>
+       </Grid>
+      </Grid>
+     </Border>
+     <Border Grid.Column="2" x:Name="PeerPanel" Style="{StaticResource PanelBox}">
+      <Grid>
+       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+       <DockPanel>
+        <Border Style="{StaticResource Step}"><TextBlock Style="{StaticResource StepNumber}" Text="3"/></Border>
+        <TextBlock Text="iPhone auswählen" Style="{StaticResource H2}"/>
+       </DockPanel>
+       <Grid Grid.Row="1" Margin="0,8,0,13">
+        <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="0.44*"/></Grid.RowDefinitions>
+        <Grid x:Name="PhoneGraphic">
+         <ContentControl x:Name="PhoneImage" Content="iPhone" ContentTemplate="{StaticResource PhoneArt}" VerticalAlignment="Bottom" HorizontalAlignment="Center"/>
+         <Border x:Name="Connected" Background="#54F0BC" BorderBrush="#16252D" BorderThickness="3" Padding="6" CornerRadius="21" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="62,0,0,19" Visibility="Collapsed">
+          <TextBlock Text="&#xE73E;" Style="{StaticResource Symbol}" Foreground="#0E2832" FontSize="16" Margin="0"/>
+         </Border>
+        </Grid>
+        <StackPanel Grid.Row="1" HorizontalAlignment="Center" MaxWidth="310">
+         <TextBlock x:Name="PeerName" MaxHeight="52" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" FontWeight="SemiBold" FontSize="18" Text="Noch kein iPhone ausgewählt" Margin="0,8,0,7" TextAlignment="Center" TextWrapping="Wrap"/>
+         <TextBlock x:Name="PeerHint" Foreground="#B0B5C4" Text="Wähle das Gerät mit dem Namen, den LocalSend auf deinem iPhone anzeigt." TextAlignment="Center" TextWrapping="Wrap" FontSize="14" LineHeight="21" Margin="4,0,4,18"/>
+         <Button x:Name="Search" Style="{StaticResource Primary}" HorizontalAlignment="Center" Padding="23,9" Click="SearchClick">
+          <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE721;" Style="{StaticResource SmallIcon}" x:Name="FindIcon"/><TextBlock x:Name="SearchTitle" Text="Im WLAN suchen"/></StackPanel>
+         </Button>
+        </StackPanel>
+       </Grid>
+       <StackPanel Grid.Row="2" x:Name="Advanced">
+        <Border Style="{StaticResource Divider}" Margin="0,0,0,9"/>
+        <Button Style="{StaticResource Link}" HorizontalContentAlignment="Stretch" FontSize="13" Foreground="#C3C7D3" Padding="2,6" Click="ManualClick" x:Name="Manual">
+         <DockPanel>
+          <TextBlock x:Name="Chevron" DockPanel.Dock="Right" Style="{StaticResource Symbol}" Margin="6,0,0,0" Text="&#xE70D;" FontSize="12"/>
+          <TextBlock Style="{StaticResource SmallIcon}" Text="&#xE90F;" Foreground="#939CA9"/>
+          <TextBlock Text="Manuell verbinden" x:Name="ManualLabel"/>
+         </DockPanel>
+        </Button>
+        <StackPanel x:Name="ManualFields" Visibility="Collapsed">
+         <TextBlock Style="{StaticResource Note}" Margin="2,8,0,5" Text="Lokale IP-Adresse aus LocalSend"/>
+         <DockPanel>
+          <Button x:Name="CheckButton" DockPanel.Dock="Right" Content="Prüfen" Click="CheckAddress" Margin="7,0,0,0" Padding="11,6"/>
+          <TextBox x:Name="Address" AutomationProperties.Name="IP-Adresse" MaxLength="15" MinWidth="96" TextChanged="AddressChanged"/>
+         </DockPanel>
+         <TextBlock x:Name="Validation" Foreground="#FFBE8B" FontSize="12" TextWrapping="Wrap" Visibility="Collapsed" Margin="2,5,0,0"/>
+         <TextBlock Style="{StaticResource Note}" Margin="2,9,0,5" Text="PIN, falls eingerichtet"/>
+         <PasswordBox x:Name="Pin" MaxLength="20" Height="35" Padding="9,5" VerticalContentAlignment="Center" Foreground="White" Background="#13131A" BorderBrush="#42424C" AutomationProperties.Name="Optionale LocalSend-PIN"/>
+        </StackPanel>
+       </StackPanel>
+      </Grid>
+     </Border>
+    </Grid>
+   </Grid>
+  </ScrollViewer>
+  <Border Grid.Row="2" Style="{StaticResource PanelBox}" Margin="0,15,0,0" Padding="20,14" x:Name="Footer">
+   <DockPanel>
+    <Button DockPanel.Dock="Right" x:Name="SendNow" Style="{StaticResource Primary}" MinWidth="145" IsEnabled="False" Click="RequestSend" ToolTip="Auswahl und Empfänger prüfen">
+     <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE724;" Style="{StaticResource SmallIcon}" FontSize="16"/><TextBlock Text="Senden"/></StackPanel>
+    </Button>
+    <TextBlock DockPanel.Dock="Right" x:Name="Count" Foreground="#C2C5D1" Margin="10,0,20,0" FontWeight="SemiBold" Visibility="Collapsed"/>
+    <TextBlock Style="{StaticResource Symbol}" Text="&#xE8EA;" FontSize="22" Foreground="#99AAB9" Margin="0,0,14,0"/>
+    <StackPanel VerticalAlignment="Center">
+     <TextBlock x:Name="FinishTitle" Text="Nach dem Senden auf dem iPhone annehmen" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
+     <TextBlock x:Name="FinishHint" Style="{StaticResource Note}" Margin="0,3,0,0" Text="Die Originale bleiben auf dem PC."/>
+    </StackPanel>
+   </DockPanel>
+  </Border>
+  <Border x:Name="DragCue" Visibility="Collapsed" Grid.RowSpan="3" CornerRadius="16" BorderBrush="#37EAF3" BorderThickness="2" IsHitTestVisible="False">
+   <Border.Background><RadialGradientBrush RadiusX=".65" RadiusY=".8"><GradientStop Color="#1C3944"/><GradientStop Color="#111A24" Offset="1"/></RadialGradientBrush></Border.Background>
+   <Grid>
+    <Rectangle RadiusX="12" RadiusY="12" Margin="16" Stroke="#9826E4ED" StrokeThickness="1.5" StrokeDashArray="5,5"/>
+    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+     <ContentControl Content="Plus" ContentTemplate="{StaticResource DropArt}" Height="108"/>
+     <TextBlock FontWeight="SemiBold" FontSize="27" HorizontalAlignment="Center" Margin="0,16,0,6" Text="Zum Hinzufügen loslassen"/>
+     <TextBlock Foreground="#C4DFE4" FontSize="15" HorizontalAlignment="Center" Text="Du entscheidest anschließend, was gesendet wird."/>
+    </StackPanel>
+   </Grid>
+  </Border>
+  <Border x:Name="Overlay" Grid.RowSpan="3" Background="#B5090910" CornerRadius="14" Visibility="Collapsed">
+   <Border VerticalAlignment="Center" HorizontalAlignment="Center" Style="{StaticResource PanelBox}" BorderBrush="#434754" Padding="25" Width="446">
+    <ScrollViewer x:Name="DialogScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel KeyboardNavigation.TabNavigation="Cycle">
+     <DockPanel>
+      <Button DockPanel.Dock="Right" Style="{StaticResource Link}" Foreground="White" FontFamily="Segoe MDL2 Assets" FontSize="13" Click="CloseBox" Content="&#xE711;" ToolTip="Schließen"/>
+      <TextBlock x:Name="OverlayTitle" Style="{StaticResource H2}" TextWrapping="Wrap"/>
+     </DockPanel>
+     <TextBlock x:Name="OverlayText" TextWrapping="Wrap" LineHeight="22" Foreground="#C7CAD6" FontSize="14" Margin="0,14,0,19"/>
+     <ItemsControl x:Name="Recipients" Visibility="Collapsed">
+      <ItemsControl.ItemTemplate>
+       <DataTemplate>
+        <Button Style="{StaticResource Soft}" Click="SelectRecipient" HorizontalContentAlignment="Stretch" Margin="0,0,0,9">
+         <DockPanel>
+          <TextBlock DockPanel.Dock="Right" Style="{StaticResource Symbol}" Text="&#xE76C;" Margin="12,0,0,0"/>
+          <StackPanel>
+           <TextBlock Text="{Binding Alias}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Alias}"/>
+           <TextBlock Text="{Binding Address}" Style="{StaticResource Note}"/>
+          </StackPanel>
+         </DockPanel>
+        </Button>
+       </DataTemplate>
+      </ItemsControl.ItemTemplate>
+     </ItemsControl>
+     <Button x:Name="OverlayButton" Style="{StaticResource Primary}" Content="Verstanden" Click="OverlayAction"/>
+    </StackPanel>
+    </ScrollViewer>
+   </Border>
+  </Border>
+ </Grid>
+</UserControl>

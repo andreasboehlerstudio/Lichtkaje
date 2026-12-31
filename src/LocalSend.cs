@@ -1,7 +1,7 @@
 using System.Net;
-using System.Net.Http.Json;
 using System.Net.Sockets;
-using System.Net.NetworkInformation;
+using System.Net.Http.Json;
+using System.Security.Cryptography.X509Certificates;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Net.Http.Headers;
@@ -14,12 +14,31 @@ public record Peer(string Address,string Alias,string Fingerprint)
     public override string ToString()=>$"{Alias}  ·  {Address}";
 }
 
-// Sender only, based on localsend/protocol v2. No listening HTTP server or file shares.
-public static class LocalSend
+// Only the discovery handshake runs a temporary listener. Files always travel outbound.
+public static partial class LocalSend
 {
     const int Port=53317;
-    static readonly string Identity=Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant();
-    static readonly object Info=new {alias="Lichtkaje",version="2.0",deviceModel="Windows",deviceType="desktop",fingerprint=Identity,port=Port,protocol="https",download=false};
+    static readonly Lazy<X509Certificate2> Certificate=new(CreateCertificate);
+    static string Identity=>Certificate.Value.GetCertHashString(HashAlgorithmName.SHA256);
+    static object Info(int port=Port,bool announce=false)=>new {alias="Lichtkaje",version="2.2",deviceModel="Windows",
+        deviceType="desktop",fingerprint=Identity,port,protocol="https",download=false,announce};
+
+    static X509Certificate2 CreateCertificate()
+    {
+        using var key=RSA.Create(2048);
+        var request=new CertificateRequest("CN=Lichtkaje",key,HashAlgorithmName.SHA256,RSASignaturePadding.Pkcs1);
+        request.CertificateExtensions.Add(new X509BasicConstraintsExtension(false,false,0,true));
+        request.CertificateExtensions.Add(new X509KeyUsageExtension(X509KeyUsageFlags.DigitalSignature | X509KeyUsageFlags.KeyEncipherment,true));
+        using var cert=request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1),DateTimeOffset.UtcNow.AddYears(1));
+        // Re-import for Windows Schannel. No trust store installation or persistent identity.
+        return X509CertificateLoader.LoadPkcs12(cert.Export(X509ContentType.Pfx),null,X509KeyStorageFlags.UserKeySet);
+    }
+
+    public sealed class PinRequiredException() : IOException("LocalSend benötigt die richtige PIN.");
+
+    internal static bool IsLocalAddress(string address)=>
+        IPAddress.TryParse(address,out var ip) && ip.ToString()==address && PrivateV4(ip);
+
     public static bool PrivateV4(IPAddress ip)
     {
         if(ip.AddressFamily!=AddressFamily.InterNetwork) return false;
@@ -27,60 +46,16 @@ public static class LocalSend
         return b[0]==10 || (b[0]==192 && b[1]==168) || (b[0]==172 && b[1] is >=16 and <=31) || (b[0]==169 && b[1]==254);
     }
 
-    public static async Task<List<string>> Discover(CancellationToken cancel)
-    {
-        using var udp=new UdpClient(AddressFamily.InterNetwork);
-        udp.Client.SetSocketOption(SocketOptionLevel.Socket,SocketOptionName.ReuseAddress,true);
-        udp.Client.Bind(new IPEndPoint(IPAddress.Any,Port));
-        var target=new IPEndPoint(IPAddress.Parse("224.0.0.167"),Port);
-        var packet=JsonSerializer.SerializeToUtf8Bytes(new {alias="Lichtkaje",version="2.0",deviceModel="Windows",deviceType="desktop",fingerprint=Identity,port=Port,protocol="https",download=false,announce=true});
-        var local=NetworkInterface.GetAllNetworkInterfaces().Where(n=>n.OperationalStatus==OperationalStatus.Up)
-            .SelectMany(n=>n.GetIPProperties().UnicastAddresses).Select(a=>a.Address).Where(PrivateV4).Distinct().ToList();
-        foreach(var ip in local)
-        {
-            try
-            {
-                udp.JoinMulticastGroup(target.Address,ip);
-                udp.Client.SetSocketOption(SocketOptionLevel.IP,SocketOptionName.MulticastInterface,ip.GetAddressBytes());
-                await udp.SendAsync(packet,target,cancel);
-            }
-            catch(SocketException) {}
-        }
-        var found=new HashSet<string>();
-        using var wait=CancellationTokenSource.CreateLinkedTokenSource(cancel);
-        wait.CancelAfter(TimeSpan.FromSeconds(4));
-        try
-        {
-            while(true)
-            {
-                var response=await udp.ReceiveAsync(wait.Token);
-                var ip=response.RemoteEndPoint.Address;
-                if(!PrivateV4(ip) || local.Contains(ip) || response.Buffer.Length>8192) continue;
-                try
-                {
-                    using var data=JsonDocument.Parse(response.Buffer);
-                    var root=data.RootElement;
-                    if(root.ValueKind==JsonValueKind.Object && root.TryGetProperty("alias",out _) &&
-                       root.TryGetProperty("protocol",out var p) && p.ToString()=="https" &&
-                       root.TryGetProperty("port",out var port) && port.ValueKind==JsonValueKind.Number && port.TryGetInt32(out int n) && n==Port)
-                        found.Add(ip.ToString());
-                }
-                catch(JsonException){}
-            }
-        }
-        catch(OperationCanceledException) when(!cancel.IsCancellationRequested){}
-        return [..found];
-    }
-
     static HttpClient Client(string address, Func<string,bool> allow)
     {
-        if(!IPAddress.TryParse(address.Trim(),out var ip)||!PrivateV4(ip)) throw new ArgumentException("Bitte die lokale IPv4-Adresse aus LocalSend eingeben, z. B. 192.168.1.23.");
+        if(!IsLocalAddress(address)) throw new ArgumentException("Bitte die lokale IPv4-Adresse aus LocalSend eingeben, z. B. 192.168.1.23.");
         var h=new HttpClientHandler
         {
             UseProxy=false, AllowAutoRedirect=false, UseCookies=false,
             ServerCertificateCustomValidationCallback=(_,cert,_,_)=>cert!=null && allow(cert.GetCertHashString(HashAlgorithmName.SHA256))
         };
-        return new(h) {BaseAddress=new Uri($"https://{ip}:{Port}/api/localsend/v2/"),Timeout=Timeout.InfiniteTimeSpan,MaxResponseContentBufferSize=4*1024*1024};
+        h.ClientCertificates.Add(Certificate.Value);
+        return new(h) {BaseAddress=new Uri($"https://{address}:{Port}/api/localsend/v2/"),Timeout=Timeout.InfiniteTimeSpan,MaxResponseContentBufferSize=4*1024*1024};
     }
 
     public static async Task<Peer> Identify(string address,CancellationToken cancel)
@@ -90,7 +65,7 @@ public static class LocalSend
         using var http=Client(address,hash=>{pin??=hash;return pin==hash;});
         using var timeout=CancellationTokenSource.CreateLinkedTokenSource(cancel);
         timeout.CancelAfter(TimeSpan.FromSeconds(7));
-        using var registration=await http.PostAsJsonAsync("register",Info,timeout.Token);
+        using var registration=await http.PostAsJsonAsync("register",Info(),timeout.Token);
         using var fallback=registration.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.MethodNotAllowed ?
             await http.GetAsync("info",timeout.Token) : null;
         var response=fallback??registration;
@@ -98,7 +73,8 @@ public static class LocalSend
         using var data=JsonDocument.Parse(await response.Content.ReadAsByteArrayAsync(timeout.Token));
         var root=data.RootElement;
         string? name=root.GetProperty("alias").GetString();
-        if(pin==null || string.IsNullOrWhiteSpace(name) || name.Length>120 || name.Any(char.IsControl))
+        if(pin==null || pin==Identity || string.IsNullOrWhiteSpace(name) || name.Length>120 ||
+           name.Any(c=>char.IsControl(c) || char.GetUnicodeCategory(c)==System.Globalization.UnicodeCategory.Format))
             throw new IOException("Ungültige Geräteinfo. Bitte LocalSend öffnen und Adresse prüfen.");
         if(root.TryGetProperty("fingerprint",out var fp) && fp.GetString() is string remote &&
             remote.Replace(":","").Length==64 && !remote.Replace(":","").Equals(pin,StringComparison.OrdinalIgnoreCase))
@@ -140,10 +116,11 @@ public static class LocalSend
         var suffix=string.IsNullOrWhiteSpace(pin)?"":"?pin="+Uri.EscapeDataString(pin);
         using var timeout=CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(TimeSpan.FromMinutes(3));
-        using var prep=await http.PostAsJsonAsync("prepare-upload"+suffix,new{info=Info,files=offer},timeout.Token);
+        using var prep=await http.PostAsJsonAsync("prepare-upload"+suffix,new{info=Info(),files=offer},timeout.Token);
+        if(prep.StatusCode==HttpStatusCode.Unauthorized) throw new PinRequiredException();
         if(prep.StatusCode==HttpStatusCode.NoContent) throw new IOException("Das Ziel hat keine Dateien angefordert.");
         if(!prep.IsSuccessStatusCode) throw new IOException((int)prep.StatusCode switch {
-            401=>"LocalSend benötigt die richtige PIN.",403=>"Empfang abgelehnt.",409=>"LocalSend ist bereits beschäftigt.",
+            403=>"Empfang abgelehnt.",409=>"LocalSend ist bereits beschäftigt.",
             _=>$"LocalSend antwortet mit Fehler {(int)prep.StatusCode}."});
         using var data=JsonDocument.Parse(await prep.Content.ReadAsByteArrayAsync(timeout.Token));
         string session=Uri.EscapeDataString(data.RootElement.GetProperty("sessionId").GetString()!);

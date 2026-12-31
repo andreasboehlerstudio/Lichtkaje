@@ -4,7 +4,7 @@
 
 Lichtkaje importiert Fotos, Videos und Live Photos vom iPhone über USB und prüft die Kopien auf dem PC. Für den Rückweg verwendet die App LocalSend im eigenen WLAN.
 
-**Version 0.2.0** · Windows x64 · .NET 10 Desktop Runtime x64
+**Version 0.3.0** · Windows x64 · .NET 10 Desktop Runtime x64
 
 ![Monatsansicht mit Beispieldateien](docs/Monate.png)
 
@@ -61,12 +61,17 @@ In der Mediathek zwischen „Original“ und „Bearbeitet“ umschalten, wenn b
 
 ## Zurück zum iPhone
 
-Auf dem iPhone [LocalSend](https://localsend.org/) öffnen. Beide Geräte müssen im selben lokalen Netzwerk sein. Lichtkaje nutzt das LocalSend-v2-Protokoll über HTTPS am Standardport 53317 mit einer lokalen IPv4-Adresse.
+![Die Ansicht „An iPhone senden“ in Lichtkaje](docs/Senden.png)
 
-1. In „An iPhone senden“ Dateien auswählen oder hineinziehen. Alternativ ein PC-Archiv über „Ordner öffnen“ laden, Aufnahmen auswählen und „An iPhone senden“ wählen.
-2. Bei „Sichtbare Fassung“ bevorzugt Lichtkaje fertige Bearbeitungen, wenn diese in der Auswahl enthalten sind. „Alle Dateien“ sendet auch Originale und Begleitdateien aus der Auswahl. Beim direkten Dateidialog werden nur die ausdrücklich ausgewählten Dateien berücksichtigt.
-3. „Im WLAN suchen“ wählen. Falls die Erkennung über Multicast nicht funktioniert, die lokale IP-Adresse aus LocalSend eingeben. „Prüfen“ klicken und Namen und Adresse vor dem Senden vergleichen. Falls nötig eine PIN eingeben. Empfang auf dem iPhone bestätigen.
-4. LocalSend überträgt einzelne Dateien und behält die Kopien auf dem PC. Das erneute Zusammenfügen zu einem Live Photo oder einer bearbeitbaren Aufnahme durch Apple Fotos ist nicht zugesichert. Gleichnamige Dateien aus verschiedenen Ordnern getrennt senden.
+1. Öffne [LocalSend auf dem iPhone](https://apps.apple.com/de/app/localsend/id1661733229), erlaube den Zugriff auf das lokale Netzwerk und lass die App geöffnet. Der QR-Code in Lichtkaje führt direkt zum App Store. **Auf dem PC genügt Lichtkaje.** Beide Geräte müssen im selben lokalen Netzwerk sein.
+2. Ziehe Dateien aus dem Explorer auf „An iPhone senden“ oder klicke auf „Dateien auswählen“. Weitere Dateien kannst du jederzeit vor dem Bestätigen hinzufügen. Alternativ kannst du in der Mediathek einen PC-Ordner öffnen und eine Auswahl mit „An iPhone senden“ übernehmen.
+3. **Alle Dateien** berücksichtigt auch ausgewählte Originale, Videos und Begleitdateien. Für ein Live Photo wählst du beim Ablegen das Foto und die zugehörige MOV-Datei zusammen aus. **Sichtbare Fassung** bevorzugt die fertige Bearbeitung. Fehlt bei erkannten Änderungen die passende bearbeitete Datei, sperrt Lichtkaje diesen Versand. Gleichnamige Dateien aus verschiedenen Ordnern bitte getrennt senden.
+4. Klicke auf **Im WLAN suchen** und vergleiche Name und Adresse mit der Anzeige auf deinem iPhone. Wähle dein Gerät aus. Falls es fehlt, gib unter **Manuell verbinden** die lokale IPv4-Adresse aus LocalSend ein und klicke auf „Prüfen“. Unter „IP-Adresse und PIN“ kannst du bei Bedarf die PIN eingeben.
+5. Klicke auf **Senden**, prüfe die Auswahl und bestätige den Empfänger. Nimm die Anfrage von Lichtkaje auf dem iPhone an. Bei vollständigem Erfolg leert sich die Sendeliste. Die Originale auf dem PC bleiben erhalten.
+
+LocalSend überträgt einzelne Dateien. Das erneute Zusammenfügen zu einem Live Photo oder einer bearbeitbaren Aufnahme durch Apple Fotos ist nicht zugesichert.
+
+Lichtkaje unterstützt das [LocalSend-v2-Protokoll](https://github.com/localsend/protocol) über HTTPS am Standardport 53317 im privaten IPv4-Netz. Nur während der Suche nimmt Lichtkaje kurz Geräteregistrierungen über HTTPS und Meldungen über UDP entgegen. Die manuelle Verbindung funktioniert ohne Multicast. Die Übertragung prüft das zuvor ermittelte Gerätezertifikat. Die App speichert die PIN nicht in den Einstellungen oder im Verlauf.
 
 ## Projekt und Tests
 
@@ -78,11 +83,15 @@ Mit installiertem .NET SDK 10 oder 11 auf einem Windows-PC aus dem Projektordner
 dotnet run --project tests/Tests.csproj -c Release
 dotnet run --project tests/Tests.csproj -c Release -- --ui
 dotnet run --project tests/Tests.csproj -c Release -- --detect
-dotnet publish src/Lichtkaje.csproj -c Release --no-self-contained -o dist/Lichtkaje-0.2.0
+dotnet publish src/Lichtkaje.csproj -c Release --no-self-contained -o dist/Lichtkaje-0.3.0
 ```
 
 Der UI-Test verwendet ausschließlich künstliche Testdaten. Die Geräteabfrage ermittelt die Anzahl erreichbarer Apple-USB-Geräte. Die lokalen Tests prüfen unter anderem die Dateigruppen, Ein- und Ausgabe, den Schutz vor abweichenden Inhalten, das Entfernen an einer simulierten Quelle und das LocalSend-Protokoll mit einem simulierten Empfänger. Einstellungen und die letzten 100 Vorgänge landen lokal unter `%LOCALAPPDATA%\Lichtkaje`.
 
-Die Tests für 0.2.0 verwenden simulierte Quellen. Der Fenstertest prüft auch den Wechsel zwischen den vier Ansichten, Zeiträume über Jahresgrenzen, die Auswahl bei aktiven Filtern und das Scrollen in einer Mediathek mit 2.423 Einträgen. Der frühere USB-Kopiertest mit einer Vorversion deckte Originale und bearbeitete Fassungen ab. Er belegt weder die Vollständigkeit des Imports noch eine Wiederherstellung der Apple-Bearbeitungsregler.
+Der Fenstertest prüft die Mediathek mit 2.423 Einträgen, den Wechsel der Ansichten und den Versanddialog mit simulierten Explorer-Ereignissen. Er prüft unter anderem die Übernahme aus der Mediathek, Live-Photo-Dateien, fehlende Bearbeitungen, doppelte Pfade und das Abbrechen der Bestätigung.
+
+Für den optionalen Integrationstest mit der [offiziellen LocalSend-CLI](https://github.com/localsend/localsend/releases/tag/v1.19.1) auf demselben PC die CLI im Projektordner mit `--alias Lichtkaje-QA-Test --destination .build/ls-test/downloads` starten. Den Zielordner vorher anlegen. In einer zweiten Konsole `dotnet run --project tests/Tests.csproj -c Release -- --localsend-cli Lichtkaje-QA-Test` ausführen. Nur die angezeigte Anfrage mit dem generierten PNG und der Textdatei bestätigen. Der Test vergleicht beide empfangenen Dateien byteweise. Er setzt eine aktive private IPv4-Verbindung voraus.
+
+Der frühere USB-Kopiertest mit einer Vorversion deckte Originale und bearbeitete Fassungen ab. Er belegt weder die Vollständigkeit des Imports noch eine Wiederherstellung der Apple-Bearbeitungsregler.
 
 Der separate Testhelfer `tools/UsbCheck` liest über Apple-USB. Ohne Parameter prüft er nur die Erkennung und Lesbarkeit. `--scan` sucht passende Aufnahmegruppen. Nur der ausdrückliche Aufruf mit `--copy-camera` kopiert bis zu zwei bearbeitete Kameraaufnahmen mit Begleitdateien in einen neuen Ordner unter Bilder/Lichtkaje. `--check-archive ORDNER` prüft die lokale Zuordnung und Vorschau ohne USB-Zugriff.
