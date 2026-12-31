@@ -60,6 +60,15 @@ public partial class MainWindow : Window
             { MinHeight=520; MinWidth=870; WindowState=WindowState.Maximized; }
         }
         StateChanged+=(_,_)=>Frame.Margin=WindowState==WindowState.Maximized?new Thickness(7):new Thickness(0);
+        Navigation.SizeChanged+=(_,e)=>
+        {
+            if(!e.HeightChanged)return;
+            bool compact=e.NewSize.Height<510;
+            SourceDivider.Margin=compact ? new Thickness(5,5,5,4) : new Thickness(5,20,5,16);
+            foreach(var button in NavigationLinks.Children.OfType<Button>())
+                if(compact)button.Padding=new Thickness(13,7,13,7);
+                else button.ClearValue(PaddingProperty);
+        };
         PreferWindows.IsChecked=prefs.UseWpd; PreferApple.IsChecked=!prefs.UseWpd;
         ready=true;
         DestinationChanged();
@@ -161,9 +170,11 @@ public partial class MainWindow : Window
         if(current is FolderSource && inspected!=null && (inspected.IsImage||inspected.IsMovie))
             OpenShell(inspected.Location);
     }
+    internal Action<ProcessStartInfo> Launch { get; init; } = info=>Process.Start(info);
+    void BuyCoffee(object sender,RoutedEventArgs e)=>OpenShell("https://github.com/sponsors/andreasboehlerstudio");
     void OpenShell(string path)
     {
-        try{Process.Start(new ProcessStartInfo(path){UseShellExecute=true});}catch(Exception ex){Info(ex.Message);}
+        try{Launch(new ProcessStartInfo(path){UseShellExecute=true});}catch(Exception ex){Info(ex.Message);}
     }
     void ModeChanged(object sender,RoutedEventArgs e){if(ready) RefreshSelection();}
     void SourceModeChanged(object sender,RoutedEventArgs e)

@@ -215,7 +215,9 @@ static partial class Program
     {
         var app=new App {ShutdownMode=ShutdownMode.OnExplicitShutdown};
         app.InitializeComponent();
-        var w=new MainWindow(true){WindowStartupLocation=WindowStartupLocation.Manual,Left=-12000,Top=-12000,ShowInTaskbar=false,ShowActivated=false};
+        var launches=new List<System.Diagnostics.ProcessStartInfo>();
+        var w=new MainWindow(true){Launch=launches.Add,WindowStartupLocation=WindowStartupLocation.Manual,
+            Left=-12000,Top=-12000,ShowInTaskbar=false,ShowActivated=false};
         app.MainWindow=w;
         int exit=0;
         T Control<T>(string name) where T:class => (T)w.FindName(name);
@@ -244,6 +246,12 @@ static partial class Program
                     return;
                 }
                 Save("home");
+                var coffee=Control<Button>("CoffeeButton");
+                Check(coffee.IsVisible && coffee.IsEnabled && launches.Count==0,"support link is visible and opt-in");
+                Click(coffee);
+                Check(launches is [{UseShellExecute:true,FileName:"https://github.com/sponsors/andreasboehlerstudio",Arguments:""}] &&
+                    coffee.ToolTip?.ToString()?.Contains("GitHub Sponsors")==true && Control<Grid>("Home").IsVisible,
+                    "coffee button opens Andreas Böhler's GitHub Sponsors page directly in the default browser");
                 w.ShowPage(1);w.UpdateLayout();
                 Check(Control<StackPanel>("EmptyLibrary").IsVisible && !Control<Border>("InspectorPanel").IsVisible &&
                     !Control<Button>("PickVisible").IsEnabled,"empty library starts without inactive file details");
@@ -320,6 +328,19 @@ static partial class Program
                 Mode("Months");await Task.Delay(120);Save("small-months");
                 Click(PeriodButton("Dezember 2026"));Mode("List");await Task.Delay(150);Save("small-list");
                 w.MinWidth=870;w.MinHeight=520;w.Width=870;w.Height=520;await Task.Delay(130);Save("compact");
+                var nav=Control<DockPanel>("Navigation");
+                var settings=Control<Button>("SettingsTab");
+                var folder=Children<Button>(nav).Single(b=>b.Content as string=="Ordner öffnen");
+                double Y(Button b)=>b.TranslatePoint(new Point(),nav).Y;
+                bool Clickable(Button button)
+                {
+                    var point=button.TranslatePoint(new Point(button.ActualWidth/2,button.ActualHeight-3),nav);
+                    return nav.InputHitTest(point) is DependencyObject hit && (hit==button || button.IsAncestorOf(hit));
+                }
+                Check(Clickable(folder) && Clickable(settings) && Clickable(coffee),"compact sidebar buttons are not clipped");
+                Check(coffee.IsVisible && Y(folder)+folder.ActualHeight<=Y(settings) &&
+                    Y(settings)+settings.ActualHeight<=Y(coffee) && Y(coffee)+coffee.ActualHeight<=nav.ActualHeight+1,
+                    "compact navigation fits the folder, settings and coffee buttons");
                 w.Width=1400;w.Height=850;
                 var bulk=Enumerable.Range(1,2423).Select(i=>P($"PICT_{i:D5}.jpg") with {Modified=DateTime.UtcNow.Date.AddDays(-i)}).ToArray();
                 await w.Scan(()=>new FakeSource{Contents=bulk});

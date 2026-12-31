@@ -1,4 +1,4 @@
-# Lichtkaje 0.3.0 – verwendete Komponenten
+# Lichtkaje 0.3.1 – verwendete Komponenten
 
 Die eigenständige Windows-Anwendung greift auf die folgenden öffentlich dokumentierten Schnittstellen und Entwurfsansätze zurück.
 

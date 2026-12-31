@@ -120,13 +120,24 @@
      <StackPanel DockPanel.Dock="Bottom">
       <Separator Background="{StaticResource Line}" Margin="5,12"/>
       <Button x:Name="SettingsTab" Style="{StaticResource Nav}" Tag="&#xE713;" Content="Einstellungen" Click="PageClick"/>
+      <Button x:Name="CoffeeButton" Click="BuyCoffee" Margin="0,6,0,0" Padding="12,0" MinHeight="36"
+              Background="#26211B" BorderBrush="#483A26" Foreground="#FFE49E" HorizontalContentAlignment="Left"
+              ToolTip="Andreas Böhler über GitHub Sponsors unterstützen"
+              AutomationProperties.Name="Buy me a coffee" AutomationProperties.HelpText="Öffnet GitHub Sponsors für Andreas Böhler im Browser">
+       <StackPanel Orientation="Horizontal">
+        <Path Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center" Stroke="#FFCB55" StrokeThickness="1.45"
+              StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+              Data="M2,6.5 H13 V11 A4,4 0 0 1 9,15 H6 A4,4 0 0 1 2,11 Z M13,7.5 H14.5 A2.25,2.25 0 0 1 14.5,12 H13 M5,4 L4,2 M8.5,4 L7.5,2"/>
+        <TextBlock Text="Buy me a coffee" FontSize="13" FontWeight="SemiBold"/>
+       </StackPanel>
+      </Button>
      </StackPanel>
-     <StackPanel>
+     <StackPanel x:Name="NavigationLinks">
       <Button x:Name="HomeTab" Style="{StaticResource Nav}" Tag="&#xE80F;" Content="Übersicht" Click="PageClick"/>
       <Button x:Name="LibraryTab" Style="{StaticResource Nav}" Tag="&#xEB9F;" Content="Mediathek" Click="PageClick"/>
       <Button x:Name="SendTab" Style="{StaticResource Nav}" Tag="&#xE724;" Content="An iPhone senden" Click="PageClick"/>
       <Button x:Name="HistoryTab" Style="{StaticResource Nav}" Tag="&#xE81C;" Content="Verlauf" Click="PageClick"/>
-      <Separator Background="{StaticResource Line}" Margin="5,20,5,16"/>
+      <Separator x:Name="SourceDivider" Background="{StaticResource Line}" Margin="5,20,5,16"/>
       <TextBlock Text="QUELLEN" FontWeight="SemiBold" FontSize="11" Foreground="#A1A1B0" Margin="13,0,0,7"/>
       <Button x:Name="AppleNav" Style="{StaticResource Nav}" Tag="&#xE8EA;" Content="Apple-Originale" Click="AppleClick" ToolTip="USB über Apple-Geräte mit Suche nach fertig bearbeiteten Bildern"/>
       <Button x:Name="WpdNav" Style="{StaticResource Nav}" Tag="&#xE88E;" Content="Windows-USB" Click="WpdClick" ToolTip="Kopieren oder geprüftes Verschieben über Windows Portable Devices"/>
@@ -395,7 +406,7 @@
        <TextBlock Style="{StaticResource Note}" Margin="0,9,0,10" Text="Auf dem iPhone unter Einstellungen → Apps → Fotos → Auf Mac oder PC übertragen „Originale behalten“ auswählen. Nur in iCloud vorhandene Originale zuerst herunterladen. USB kann nur erreichbare Dateien sichern."/>
        <TextBlock Style="{StaticResource Note}" Text="Die sichtbare Fassung enthält beispielsweise Zuschnitt und Filter. AAE-Dateien speichern Änderungsdaten. Lichtkaje wendet diese nicht selbst an. Für nachträglich verstellbare Regler die Aufnahme in Apple Fotos behalten."/>
       </StackPanel></Border>
-      <TextBlock Style="{StaticResource Note}" Margin="0,16" Text="Lichtkaje 0.3.0  ·  Windows x64  ·  USB und LocalSend v2"/>
+      <TextBlock Style="{StaticResource Note}" Margin="0,16" Text="Lichtkaje 0.3.1  ·  Windows x64  ·  USB und LocalSend v2"/>
      </StackPanel>
     </ScrollViewer>
    </Grid>

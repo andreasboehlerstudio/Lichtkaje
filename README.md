@@ -4,7 +4,9 @@
 
 Lichtkaje importiert Fotos, Videos und Live Photos vom iPhone über USB und prüft die Kopien auf dem PC. Für den Rückweg verwendet die App LocalSend im eigenen WLAN.
 
-**Version 0.3.0** · Windows x64 · .NET 10 Desktop Runtime x64
+**Version 0.3.1** · Windows x64 · .NET 10 Desktop Runtime x64
+
+Du kannst die Entwicklung von Lichtkaje über [GitHub Sponsors](https://github.com/sponsors/andreasboehlerstudio) unterstützen. Der Button „Buy me a coffee“ unter „Einstellungen“ in der Seitenleiste öffnet direkt das Profil von Andreas Böhler.
 
 ![Monatsansicht mit Beispieldateien](docs/Monate.png)
 
@@ -83,7 +85,7 @@ Mit installiertem .NET SDK 10 oder 11 auf einem Windows-PC aus dem Projektordner
 dotnet run --project tests/Tests.csproj -c Release
 dotnet run --project tests/Tests.csproj -c Release -- --ui
 dotnet run --project tests/Tests.csproj -c Release -- --detect
-dotnet publish src/Lichtkaje.csproj -c Release --no-self-contained -o dist/Lichtkaje-0.3.0
+dotnet publish src/Lichtkaje.csproj -c Release --no-self-contained -o dist/Lichtkaje-0.3.1
 ```
 
 Der UI-Test verwendet ausschließlich künstliche Testdaten. Die Geräteabfrage ermittelt die Anzahl erreichbarer Apple-USB-Geräte. Die lokalen Tests prüfen unter anderem die Dateigruppen, Ein- und Ausgabe, den Schutz vor abweichenden Inhalten, das Entfernen an einer simulierten Quelle und das LocalSend-Protokoll mit einem simulierten Empfänger. Einstellungen und die letzten 100 Vorgänge landen lokal unter `%LOCALAPPDATA%\Lichtkaje`.
