@@ -6,6 +6,8 @@ Lichtkaje importiert Fotos, Videos und Live Photos vom iPhone über USB und prü
 
 **Version 0.3.1** · Windows x64 · .NET 10 Desktop Runtime x64
 
+**[Für Windows herunterladen (ZIP, 6,35 MB)](https://github.com/andreasboehlerstudio/Lichtkaje/releases/download/v0.3.1/Lichtkaje-0.3.1-Windows-x64.zip)** · [Versionshinweise und SHA-256](https://github.com/andreasboehlerstudio/Lichtkaje/releases/tag/v0.3.1)
+
 [Website und interaktive Demo](https://andreasboehlerstudio.github.io/Lichtkaje/) · [Anleitung](https://andreasboehlerstudio.github.io/Lichtkaje/#anleitung) · [Häufige Fragen](https://andreasboehlerstudio.github.io/Lichtkaje/#faq)
 
 Du kannst die Entwicklung von Lichtkaje über [GitHub Sponsors](https://github.com/sponsors/andreasboehlerstudio) unterstützen. Der Button „Buy me a coffee“ unter „Einstellungen“ in der Seitenleiste öffnet direkt das Profil von Andreas Böhler.

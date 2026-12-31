@@ -25,7 +25,7 @@
 </head>
 <body id="start">
   <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
     <symbol id="i-right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
     <symbol id="i-ext" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
@@ -69,7 +69,7 @@
       <div class="top-actions">
         <button id="theme" class="icon-btn" type="button" aria-label="Helles Design aktivieren" title="Design wechseln"><svg aria-hidden="true" class="icon sun"><use href="#i-sun"></use></svg><svg aria-hidden="true" class="icon moon"><use href="#i-moon"></use></svg></button>
         <a class="btn muted coffee" href="https://github.com/sponsors/andreasboehlerstudio" target="_blank" rel="noopener noreferrer" title="Andreas Böhler über GitHub Sponsors unterstützen"><svg aria-hidden="true" class="icon "><use href="#i-coffee"></use></svg> Buy me a coffee</a>
-        <a href="#windows" class="btn primary"><svg aria-hidden="true" class="icon "><use href="#i-win"></use></svg>Für Windows</a>
+        <a class="btn primary" href="https://github.com/andreasboehlerstudio/Lichtkaje/releases/download/v0.3.1/Lichtkaje-0.3.1-Windows-x64.zip"><svg aria-hidden="true" class="icon "><use href="#i-download"></use></svg>Download</a>
         <button class="icon-btn" id="hamburger" aria-controls="nav" aria-expanded="false" aria-label="Menü öffnen" type="button"><svg aria-hidden="true" class="icon open"><use href="#i-menu"></use></svg><svg aria-hidden="true" class="icon shut"><use href="#i-x"></use></svg></button>
       </div>
     </div>
@@ -83,10 +83,10 @@
           <h1 id="headline">Vom iPhone.<br><span class="gradient">Auf den PC.</span></h1>
           <p class="lead">Sichere Fotos, Videos und Live Photos per USB auf deinem Windows-PC. Lichtkaje hält zusammen, was zu einer Aufnahme gehört, und prüft jede Kopie.</p>
           <div class="actions">
-            <a class="btn primary" href="mailto:info@andreasboehler.com?subject=Lichtkaje%200.3.1%20f%C3%BCr%20Windows%20anfragen&amp;body=Hallo%20Andreas%2C%0D%0A%0D%0Aich%20m%C3%B6chte%20Lichtkaje%200.3.1%20f%C3%BCr%20Windows%20ausprobieren.%20Kannst%20du%20mir%20den%20Downloadlink%20schicken%3F%0D%0A%0D%0AViele%20Gr%C3%BC%C3%9Fe%0D%0A"><svg aria-hidden="true" class="icon "><use href="#i-win"></use></svg>App anfragen</a>
+            <a class="btn primary" href="https://github.com/andreasboehlerstudio/Lichtkaje/releases/download/v0.3.1/Lichtkaje-0.3.1-Windows-x64.zip"><svg aria-hidden="true" class="icon "><use href="#i-win"></use></svg>Für Windows laden</a>
             <button type="button" class="btn muted" data-demo><svg aria-hidden="true" class="icon "><use href="#i-play"></use></svg>Demo starten</button>
           </div>
-          <div class="file-note">Windows x64 <span>·</span> per E-Mail <span>·</span> <a href="#windows">Voraussetzungen</a></div>
+          <div class="file-note">Windows x64 <span>·</span> ZIP, 6,35 MB <span>·</span> <a href="#windows">Voraussetzungen</a></div>
         </div>
         <div class="art" aria-hidden="true">
           <img class="night" src="assets/transfer.webp" alt="" width="1536" height="1024" fetchpriority="high">
@@ -195,8 +195,8 @@
         <div>
           <div class="download-logo"><img src="assets/lichtkaje.png" width="54" height="54" alt=""><span>Lichtkaje <b>0.3.1</b></span></div>
           <h2 id="download-title">Bereit für dein<br>erstes Foto-Backup?</h2>
-          <a class="btn primary" href="mailto:info@andreasboehler.com?subject=Lichtkaje%200.3.1%20f%C3%BCr%20Windows%20anfragen&amp;body=Hallo%20Andreas%2C%0D%0A%0D%0Aich%20m%C3%B6chte%20Lichtkaje%200.3.1%20f%C3%BCr%20Windows%20ausprobieren.%20Kannst%20du%20mir%20den%20Downloadlink%20schicken%3F%0D%0A%0D%0AViele%20Gr%C3%BC%C3%9Fe%0D%0A"><svg aria-hidden="true" class="icon "><use href="#i-mail"></use></svg>App per E-Mail anfragen</a>
-          <p class="file-note">info@andreasboehler.com</p>
+          <a class="btn primary" href="https://github.com/andreasboehlerstudio/Lichtkaje/releases/download/v0.3.1/Lichtkaje-0.3.1-Windows-x64.zip"><svg aria-hidden="true" class="icon "><use href="#i-download"></use></svg>Für Windows laden</a>
+          <p class="file-note">Windows x64 <span>·</span> ZIP, 6,35 MB <span>·</span> <a href="https://github.com/andreasboehlerstudio/Lichtkaje/releases/tag/v0.3.1">Versionshinweise</a></p>
         </div>
         <div class="requirements">
           <h3>Das brauchst du</h3>
@@ -205,6 +205,13 @@
             <li><svg aria-hidden="true" class="icon "><use href="#i-disk"></use></svg><a href="https://dotnet.microsoft.com/de-de/download/dotnet/10.0" target="_blank" rel="noopener noreferrer"><strong>.NET Desktop Runtime 10 <svg aria-hidden="true" class="icon "><use href="#i-ext"></use></svg></strong><small>Windows x64 bei Microsoft</small></a></li>
             <li><svg aria-hidden="true" class="icon "><use href="#i-cable"></use></svg><a href="https://apps.microsoft.com/detail/9np83lwlpz9k?hl=de-de&amp;gl=DE" target="_blank" rel="noopener noreferrer"><strong>Apple-Geräte für Windows <svg aria-hidden="true" class="icon "><use href="#i-ext"></use></svg></strong><small>Für den Import per USB-Datenkabel</small></a></li>
           </ul>
+          <details class="hash">
+            <summary>SHA-256-Prüfsumme des Downloads <svg aria-hidden="true" class="icon "><use href="#i-plus"></use></svg></summary>
+            <p>Die EXE ist nicht digital signiert. Öffne PowerShell im Downloadordner und vergleiche die Prüfsumme deiner ZIP mit dem Wert unten.</p>
+            <code>Get-FileHash .\Lichtkaje-0.3.1-Windows-x64.zip</code>
+            <code id="digest">A84781787D3CC1F3CA88F4800F03D103F775DF60B993C1A391702C05F157B7BD</code>
+            <button type="button" class="text-btn" id="copy-hash"><svg aria-hidden="true" class="icon "><use href="#i-copy"></use></svg><span aria-live="polite">Prüfsumme kopieren</span></button>
+          </details>
         </div>
       </div>
     </section>
@@ -272,7 +279,7 @@
         <img src="assets/lichtkaje.png" width="72" height="72" alt="" loading="lazy">
         <h2 id="outro-title">Deine Fotos. <span class="gradient">Dein Archiv.</span></h2>
         <div class="actions">
-          <a class="btn primary" href="mailto:info@andreasboehler.com?subject=Lichtkaje%200.3.1%20f%C3%BCr%20Windows%20anfragen&amp;body=Hallo%20Andreas%2C%0D%0A%0D%0Aich%20m%C3%B6chte%20Lichtkaje%200.3.1%20f%C3%BCr%20Windows%20ausprobieren.%20Kannst%20du%20mir%20den%20Downloadlink%20schicken%3F%0D%0A%0D%0AViele%20Gr%C3%BC%C3%9Fe%0D%0A"><svg aria-hidden="true" class="icon "><use href="#i-win"></use></svg>App anfragen</a>
+          <a class="btn primary" href="https://github.com/andreasboehlerstudio/Lichtkaje/releases/download/v0.3.1/Lichtkaje-0.3.1-Windows-x64.zip"><svg aria-hidden="true" class="icon "><use href="#i-win"></use></svg>Für Windows laden</a>
           <a class="btn muted" href="https://github.com/sponsors/andreasboehlerstudio" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" class="icon "><use href="#i-coffee"></use></svg>Buy me a coffee</a>
         </div>
       </div>
