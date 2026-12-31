@@ -1,4 +1,4 @@
-<img src="docs/Lichtkaje.png" width="72" alt="Lichtkaje">
+<img src="docs/assets/lichtkaje.png" width="72" alt="Lichtkaje">
 
 # Lichtkaje für Windows
 
@@ -6,9 +6,11 @@ Lichtkaje importiert Fotos, Videos und Live Photos vom iPhone über USB und prü
 
 **Version 0.3.1** · Windows x64 · .NET 10 Desktop Runtime x64
 
+[Website und interaktive Demo](https://andreasboehlerstudio.github.io/Lichtkaje/) · [Anleitung](https://andreasboehlerstudio.github.io/Lichtkaje/#anleitung) · [Häufige Fragen](https://andreasboehlerstudio.github.io/Lichtkaje/#faq)
+
 Du kannst die Entwicklung von Lichtkaje über [GitHub Sponsors](https://github.com/sponsors/andreasboehlerstudio) unterstützen. Der Button „Buy me a coffee“ unter „Einstellungen“ in der Seitenleiste öffnet direkt das Profil von Andreas Böhler.
 
-![Monatsansicht mit Beispieldateien](docs/Monate.png)
+![Monatsansicht mit Beispieldateien](docs/assets/monate.png)
 
 ## Starten
 
@@ -18,9 +20,9 @@ Beim Wechsel von Vela übernimmt Lichtkaje vorhandene Einstellungen und den bish
 
 ## Mediathek
 
-- **[Jahre](docs/Jahre.png)** zeigt pro Jahr eine Karte mit Vorschau, Anzahl und Größe. Ein Klick öffnet die Monate dieses Jahres.
-- **[Monate](docs/Monate.png)** zeigt Monate mit Medien, beginnend mit dem neuesten. Ein Klick öffnet das Raster für den Monat. Über „Alle Zeiträume“ wird die zeitliche Einschränkung aufgehoben.
-- **[Raster](docs/Raster.png)** und **[Liste](docs/Liste.png)** zeigen Einzelaufnahmen mit Dateidetails. Ein Klick öffnet die Details. Das Häkchen bestimmt die Auswahl für die Übertragung.
+- **[Jahre](docs/assets/jahre.png)** zeigt pro Jahr eine Karte mit Vorschau, Anzahl und Größe. Ein Klick öffnet die Monate dieses Jahres.
+- **[Monate](docs/assets/monate.png)** zeigt Monate mit Medien, beginnend mit dem neuesten. Ein Klick öffnet das Raster für den Monat. Über „Alle Zeiträume“ wird die zeitliche Einschränkung aufgehoben.
+- **[Raster](docs/assets/raster.png)** und **[Liste](docs/assets/liste.png)** zeigen Einzelaufnahmen mit Dateidetails. Ein Klick öffnet die Details. Das Häkchen bestimmt die Auswahl für die Übertragung.
 - Alle Ansichten teilen sich Suche, Medienfilter und Auswahl. Eine Karte mit Minuszeichen ist teilweise ausgewählt. Ihr Häkchen betrifft alle Treffer dieses Zeitraums. „Auswahl aufheben“ entfernt sämtliche Häkchen.
 - **Nur einen Monat kopieren** geht nach Öffnen des Monats mit „Nur sichtbare auswählen“. Andernfalls bleiben zuvor markierte Medien außerhalb der Ansicht ausgewählt. Die App weist auf ausgeblendete Auswahlen hin und fragt vor der Übernahme nach.
 
@@ -63,7 +65,7 @@ In der Mediathek zwischen „Original“ und „Bearbeitet“ umschalten, wenn b
 
 ## Zurück zum iPhone
 
-![Die Ansicht „An iPhone senden“ in Lichtkaje](docs/Senden.png)
+![Die Ansicht „An iPhone senden“ in Lichtkaje](docs/assets/senden.png)
 
 1. Öffne [LocalSend auf dem iPhone](https://apps.apple.com/de/app/localsend/id1661733229), erlaube den Zugriff auf das lokale Netzwerk und lass die App geöffnet. Der QR-Code in Lichtkaje führt direkt zum App Store. **Auf dem PC genügt Lichtkaje.** Beide Geräte müssen im selben lokalen Netzwerk sein.
 2. Ziehe Dateien aus dem Explorer auf „An iPhone senden“ oder klicke auf „Dateien auswählen“. Weitere Dateien kannst du jederzeit vor dem Bestätigen hinzufügen. Alternativ kannst du in der Mediathek einen PC-Ordner öffnen und eine Auswahl mit „An iPhone senden“ übernehmen.
@@ -74,6 +76,10 @@ In der Mediathek zwischen „Original“ und „Bearbeitet“ umschalten, wenn b
 LocalSend überträgt einzelne Dateien. Das erneute Zusammenfügen zu einem Live Photo oder einer bearbeitbaren Aufnahme durch Apple Fotos ist nicht zugesichert.
 
 Lichtkaje unterstützt das [LocalSend-v2-Protokoll](https://github.com/localsend/protocol) über HTTPS am Standardport 53317 im privaten IPv4-Netz. Nur während der Suche nimmt Lichtkaje kurz Geräteregistrierungen über HTTPS und Meldungen über UDP entgegen. Die manuelle Verbindung funktioniert ohne Multicast. Die Übertragung prüft das zuvor ermittelte Gerätezertifikat. Die App speichert die PIN nicht in den Einstellungen oder im Verlauf.
+
+## Website
+
+GitHub Pages veröffentlicht die [Website](https://andreasboehlerstudio.github.io/Lichtkaje/) direkt aus [`docs/`](docs/) auf `main`. Die Startseite liegt in [`docs/index.html`](docs/index.html). Die README und die Website verwenden dieselben Bilder in [`docs/assets/`](docs/assets/).
 
 ## Projekt und Tests
 
