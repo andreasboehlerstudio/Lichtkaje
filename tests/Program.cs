@@ -297,6 +297,16 @@ static partial class Program
                 query.Clear();
                 await Task.Delay(180);
                 Save("years");
+                Click(Control<Button>("PickNone"));
+                var only2026=Children<CheckBox>(gallery).Single(b=>b.DataContext is PeriodGroup {Period.Year:2026});
+                only2026.IsChecked=true;
+                only2026.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent,only2026));
+                await Task.Delay(150);
+                Check(list.Items.Cast<Asset>().Count(a=>a.Selected)==4 &&
+                      list.Items.Cast<Asset>().Where(a=>a.Selected).All(a=>a.LocalDate?.Year==2026),
+                      "select only 2026 from an initially full library");
+                Save("year-selection");
+                Click(Control<Button>("PickVisible"));
                 Check(Children<Button>(gallery).Count(b=>b.DataContext is PeriodGroup)==3 && !Control<Border>("InspectorPanel").IsVisible,"full-width year view");
                 var yearPick=Children<CheckBox>(gallery).Single(b=>b.DataContext is PeriodGroup {Period.Year:2025});
                 yearPick.IsChecked=false;
