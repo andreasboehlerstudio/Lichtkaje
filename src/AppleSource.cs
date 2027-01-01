@@ -8,7 +8,7 @@ namespace Lichtkaje;
 public sealed class AppleSource : ISource
 {
     nint device, afc;
-    public string Label => "iPhone  ·  USB / Apple-Originale";
+    public string Label => UiText.AppleConnection;
     public List<string> Warnings { get; } = [];
 
     static AppleSource()
@@ -46,19 +46,19 @@ public sealed class AppleSource : ISource
             try
             {
                 if(result!=0 || count==0 || list==0)
-                    throw new IOException("Keine Apple-USB-Verbindung. Apple-Geräte für Windows öffnen, iPhone entsperren, diesem PC vertrauen oder den Windows-Modus wählen.");
-                if(count!=1) throw new IOException("Bitte nur ein Apple-Gerät per USB anschließen.");
-                Ensure(idevice_new(out device,Marshal.ReadIntPtr(list)),"Gerät nicht erreichbar");
+                    throw new IOException(UiText.NoAppleUsb);
+                if(count!=1) throw new IOException(UiText.OneDevice);
+                Ensure(idevice_new(out device,Marshal.ReadIntPtr(list)),UiText.DeviceUnavailable);
             }
             finally { if(list!=0) idevice_device_list_free(list); }
-            Ensure(afc_client_start_service(device,out afc,"Lichtkaje"),"Kein Zugriff. Bitte iPhone entsperren und diesem PC vertrauen");
+            Ensure(afc_client_start_service(device,out afc,"Lichtkaje"),UiText.AccessDenied);
         }
         catch { Dispose(); throw; }
     }
 
     static void Ensure(int result,string message)
     {
-        if(result!=0) throw new IOException($"{message} (Apple USB, Code {result}).");
+        if(result!=0) throw new IOException((UiText.English ? $"{message} (Apple USB, code {result})." : $"{message} (Apple USB, Code {result})."));
     }
     static List<string> Strings(nint array)
     {
@@ -80,14 +80,14 @@ public sealed class AppleSource : ISource
     {
         int err=afc_read_directory(afc,path,out var list);
         if(optional && err==8) return [];
-        if(optional && err!=0) { Warnings.Add($"{path} konnte nicht gelesen werden ({err})."); return []; }
-        Ensure(err,"Ordner nicht lesbar: "+path);
+        if(optional && err!=0) { Warnings.Add((UiText.English ? $"Could not read {path} ({err})." : $"{path} konnte nicht gelesen werden ({err}).")); return []; }
+        Ensure(err,UiText.UnreadableFolder+path);
         return Strings(list).Where(s=>s.Length>0 && s!="." && s!=".." && !s.Contains('/') && !s.Contains('\\')).ToList();
     }
 
     (bool Folder,long Size,DateTime? Modified) Stat(string path)
     {
-        Ensure(afc_get_file_info(afc,path,out var list),"Datei nicht verfügbar: "+path);
+        Ensure(afc_get_file_info(afc,path,out var list),UiText.UnavailableFile+path);
         var values=Strings(list);
         var map=new Dictionary<string,string>();
         for(int i=0;i+1<values.Count;i+=2) map[values[i]]=values[i+1];
@@ -111,7 +111,7 @@ public sealed class AppleSource : ISource
         {
             cancel.ThrowIfCancellationRequested();
             if(roll.StartsWith('.') || !Stat("/DCIM/"+roll).Folder) continue;
-            status("Originale · "+roll);
+            status(UiText.OriginalsPrefix+roll);
             foreach(string name in Ls("/DCIM/"+roll))
             {
                 cancel.ThrowIfCancellationRequested();
@@ -125,7 +125,7 @@ public sealed class AppleSource : ISource
         foreach(string roll in Ls(edits,true))
         {
             cancel.ThrowIfCancellationRequested();
-            status("Bearbeitungen · "+roll);
+            status(UiText.EditsPrefix+roll);
             foreach(string stem in Ls(edits+"/"+roll,true))
             {
                 cancel.ThrowIfCancellationRequested();
@@ -146,7 +146,7 @@ public sealed class AppleSource : ISource
             if(bucket.StartsWith('.')) continue;
             string dir="/PhotoData/CPLAssets/"+bucket;
             if(!Stat(dir).Folder) continue;
-            status("Lokale iCloud-Dateien · "+bucket);
+            status(UiText.LocalCloudFiles+bucket);
             foreach(string file in Ls(dir,true))
             {
                 cancel.ThrowIfCancellationRequested();
@@ -162,7 +162,7 @@ public sealed class AppleSource : ISource
     {
         var info=Stat(part.Location);
         if(info.Folder || info.Size!=part.Size || info.Modified!=part.Modified)
-            throw new IOException("Datei auf dem iPhone geändert. Bitte neu einlesen.");
+            throw new IOException(UiText.PhoneChanged);
         return new AfcReadStream(afc,part.Location);
     }
     public Stream? Thumbnail(Part p) => p.Location.StartsWith("/DCIM/") ?
@@ -176,7 +176,7 @@ public sealed class AppleSource : ISource
         public AfcReadStream(nint client,string path)
         {
             this.client=client;
-            Ensure(afc_file_open(client,path,1,out file),"Datei kann nicht geöffnet werden");
+            Ensure(afc_file_open(client,path,1,out file),UiText.FileOpenFailed);
         }
         public override int Read(byte[] buffer,int offset,int count)
         {
@@ -187,7 +187,7 @@ public sealed class AppleSource : ISource
             var target=offset==0 ? buffer : new byte[count];
             int result=afc_file_read(client,file,target,(uint)count,out uint n);
             if(result==14) return 0; // AFC_E_END_OF_DATA
-            Ensure(result,"USB-Lesefehler");
+            Ensure(result,UiText.UsbReadError);
             if(offset!=0) Buffer.BlockCopy(target,0,buffer,offset,(int)n);
             return checked((int)n);
         }

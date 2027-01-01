@@ -9,8 +9,8 @@
     <AssemblyName>Lichtkaje</AssemblyName>
     <Product>Lichtkaje</Product>
     <ApplicationIcon>Assets/Lichtkaje.ico</ApplicationIcon>
-    <Version>0.3.1</Version>
-    <Description>Fotos und Videos zwischen iPhone und Windows übertragen</Description>
+    <Version>0.4.0</Version>
+    <Description>Transfer photos and videos between iPhone and Windows · Deutsch &amp; English</Description>
   </PropertyGroup>
   <ItemGroup>
     <Using Include="System.IO" />

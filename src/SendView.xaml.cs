@@ -10,7 +10,7 @@ namespace Lichtkaje;
 
 public partial class SendView : UserControl
 {
-    const string Store = "https://apps.apple.com/de/app/localsend/id1661733229";
+    static string Store => UiText.English ? "https://apps.apple.com/us/app/localsend/id1661733229" : "https://apps.apple.com/de/app/localsend/id1661733229";
     readonly List<Part> input=[];
     MainWindow Host=>(MainWindow)Window.GetWindow(this);
     Peer? peer;
@@ -22,7 +22,7 @@ public partial class SendView : UserControl
     public record Row(Part File)
     {
         public string Bytes=>Fmt.Size(File.Size);
-        public string Type=>File.Render ? "Bearbeitete Fassung" : File.IsImage ? "Foto" : File.IsMovie ? "Video" : File.Recipe ? "Bearbeitungsdaten" : "Datei";
+        public string Type=>File.Render ? UiText.RenderedEdit : File.IsImage ? UiText.Photo : File.IsMovie ? "Video" : File.Recipe ? UiText.EditData : UiText.File;
         public string Symbol=>File.IsImage ? "\uEB9F" : File.IsMovie ? "\uE714" : "\uE8A5";
     }
 
@@ -85,11 +85,11 @@ public partial class SendView : UserControl
         Divider.Margin=new Thickness(0,0,narrow?12:22,0);
         DownloadCaption.Visibility=narrow ? Visibility.Collapsed : Visibility.Visible;
         CompactStore.Visibility=narrow ? Visibility.Visible : Visibility.Collapsed;
-        Clear.Content=small ? "Leeren" : "Auswahl leeren";
+        Clear.Content=small ? UiText.Clear : UiText.ClearSelection;
         DownloadBlock.Visibility=hasPeer ? Visibility.Collapsed : Visibility.Visible;
-        OpenTitle.Text=hasPeer ? "LocalSend auf dem iPhone geöffnet lassen" : "LocalSend auf dem iPhone öffnen";
-        WifiNote.Text=hasPeer ? "Prüfe vor dem Senden, ob der Gerätename mit der Anzeige in LocalSend übereinstimmt."
-            : "Lass die App geöffnet. PC und iPhone müssen im selben WLAN sein.";
+        OpenTitle.Text=hasPeer ? UiText.LeaveOpen : UiText.OpenLocalSend;
+        WifiNote.Text=hasPeer ? UiText.CheckName
+            : UiText.LocalSendIntro;
         PCNote.Visibility=hasPeer?Visibility.Collapsed:Visibility.Visible;
         QrCode.Width=QrCode.Height=low||narrow?82:123;
         FilesPanel.Padding=PeerPanel.Padding=low||narrow ? new Thickness(13,11,13,11) : new Thickness(21,17,21,17);
@@ -114,19 +114,19 @@ public partial class SendView : UserControl
     void AppStore(object sender,RoutedEventArgs e)
     {
         try{Process.Start(new ProcessStartInfo(Store){UseShellExecute=true});}
-        catch{Dialog("LocalSend im App Store","Öffne den App Store auf dem iPhone und suche nach LocalSend.");}
+        catch{Dialog(UiText.StoreTitle,UiText.FindLocalSend);}
     }
 
-    void Help(object sender,RoutedEventArgs e)=>Dialog("So sendest du mit LocalSend",
-        "1   Öffne LocalSend auf dem iPhone. Erlaube den Zugriff auf das lokale Netzwerk und bleib in der App. Am PC genügt Lichtkaje.\n\n"+
-        "2   Ziehe deine Dateien aus dem Explorer in die Sendefläche. Bei Live Photos Bild und Video zusammen auswählen. Apple setzt Einzeldateien eventuell nicht wieder zu einem Live Photo zusammen.\n\n"+
-        "3   Suche im selben WLAN nach dem iPhone und vergleiche den angezeigten Namen. Klicke auf „Senden“ und bestätige den Empfang auf dem iPhone.");
+    void Help(object sender,RoutedEventArgs e)=>Dialog(UiText.SendGuide,
+        UiText.StepOne+
+        UiText.StepTwo+
+        UiText.StepThree);
 
     void Choose(object sender,RoutedEventArgs e)=>OpenPicker();
     internal void OpenPicker()
     {
-        var picker=new OpenFileDialog{Title="Dateien hinzufügen",Multiselect=true,
-            Filter="Alle Dateien|*.*|Fotos, Videos und Begleitdateien|*.heic;*.heif;*.jpg;*.jpeg;*.png;*.mov;*.mp4;*.dng;*.aae;*.xmp;*.tiff;*.avif;*.gif;*.m4v"};
+        var picker=new OpenFileDialog{Title=UiText.AddFiles,Multiselect=true,
+            Filter=UiText.FileFilter};
         if(picker.ShowDialog(Window.GetWindow(this))==true)AddFiles(picker.FileNames);
     }
     int dragTicket;
@@ -180,8 +180,8 @@ public partial class SendView : UserControl
         }
         UpdateFiles();
         if(added>0 && ContentScroller.ScrollableHeight>0)ContentScroller.ScrollToEnd();
-        if(skipped>0)Dialog("Auswahl prüfen","Ordner sowie leere oder nicht lesbare Dateien wurden ausgelassen. Bitte ziehe einzelne Dateien aus dem Explorer hierher.");
-        else if(added==0)Dialog("Schon ausgewählt","Diese Dateien stehen bereits in der Auswahl.");
+        if(skipped>0)Dialog(UiText.ReviewSelection,UiText.SkippedFiles);
+        else if(added==0)Dialog(UiText.AlreadySelected,UiText.Duplicates);
         return added>0;
     }
 
@@ -206,17 +206,17 @@ public partial class SendView : UserControl
         var shown=LocalSend.Outgoing(groups,rendered).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var rows=input.Where(p=>shown.Contains(p.Location)).Select(p=>new Row(p)).ToArray();
         sendPaths=rows.Select(r=>r.File.Location).ToArray();
-        problem=rendered&&groups.Any(g=>g.MissingRender)?"Bearbeitete Fassung fehlt. Wähle „Alle Dateien“.":
-            any && rows.Length==0 ? "Kein Foto oder Video in der Auswahl. Wähle „Alle Dateien“." :
+        problem=rendered&&groups.Any(g=>g.MissingRender)?UiText.EditMissing:
+            any && rows.Length==0 ? UiText.NoVisibleMedia :
             rows.DistinctBy(r=>r.File.Name,StringComparer.OrdinalIgnoreCase).Count()!=rows.Length ?
-            "Gleichnamige Dateien bitte getrennt senden." : null;
+            UiText.SendSeparately : null;
         EmptyDrop.Visibility=any ? Visibility.Collapsed:Visibility.Visible;
         AddMore.Visibility=Clear.Visibility=Files.Visibility=Count.Visibility=any ? Visibility.Visible:Visibility.Collapsed;
         DropHeight.Height=any?new GridLength(46):new GridLength(1,GridUnitType.Star);
         FileListHeight.Height=any?new GridLength(1,GridUnitType.Star):new GridLength(0);
         Files.ItemsSource=rows;
-        Count.Text=(rows.Length==1?"1 Datei":Fmt.Number(rows.Length)+" Dateien")+"  ·  "+Fmt.Size(rows.Sum(r=>r.File.Size));
-        ModeNote.Text=problem ?? (rendered?"Bevorzugt bearbeitete Fotos und Videos. Ohne Begleitdateien.":"Mit ausgewählten Originalen, Bearbeitungen und Begleitdateien.");
+        Count.Text=(rows.Length==1?UiText.OneFile:Fmt.Number(rows.Length)+UiText.FilesSuffix)+"  ·  "+Fmt.Size(rows.Sum(r=>r.File.Size));
+        ModeNote.Text=problem ?? (rendered?UiText.EditMode:UiText.OriginalMode);
         ModeNote.Foreground=problem==null?(Brush)FindResource("Dim"):Brushes.SandyBrown;
         SendNow.IsEnabled=hasPeer && rows.Length>0 && problem==null;
     }
@@ -258,29 +258,29 @@ public partial class SendView : UserControl
         if(peer!=null && peer!=device)Pin.Clear();
         peer=device;
         Connected.Visibility=hasPeer?Visibility.Visible:Visibility.Collapsed;
-        PeerName.Text=device?.Alias??"Noch kein iPhone ausgewählt";
+        PeerName.Text=device?.Alias??UiText.NoPhone;
         PeerName.ToolTip=device?.Alias;
-        PeerHint.Text=device==null?"Wähle das Gerät mit dem Namen, den LocalSend auf deinem iPhone anzeigt.":
+        PeerHint.Text=device==null?UiText.MatchDevice:
             device.Address+"  ·  HTTPS";
-        SearchTitle.Text=hasPeer?"Gerät wechseln":"Im WLAN suchen";
+        SearchTitle.Text=hasPeer?UiText.ChangeDevice:UiText.FindWifi;
         Search.Style=(Style)FindResource(hasPeer?"Soft":"Primary");
         FindIcon.Text=hasPeer?"\uE8AB":"\uE721";
-        ManualLabel.Text=hasPeer?"IP-Adresse und PIN":"Manuell verbinden";
+        ManualLabel.Text=hasPeer?UiText.AddressPin:UiText.ManualConnect;
         LayoutPage();
         SendNow.IsEnabled=hasPeer && sendPaths.Length>0 && problem==null;
     }
     async void SearchClick(object sender,RoutedEventArgs e)
     {
         List<Peer> found=[];
-        if(!await Run("LocalSend im WLAN suchen",async token=>found=await LocalSend.Discover(token)))return;
+        if(!await Run(UiText.SearchLocalSend,async token=>found=await LocalSend.Discover(token)))return;
         if(found.Count==0)
         {
-            Dialog("Kein Gerät gefunden","Öffne LocalSend auf dem iPhone und erlaube den Zugriff auf das lokale Netzwerk. Prüfe, ob beide Geräte im selben WLAN sind.\n\nDu kannst auch die IP-Adresse aus LocalSend eingeben.",
-                "Manuell verbinden",()=>Expand(true));
+            Dialog(UiText.NoneFound,UiText.DiscoveryHelp,
+                UiText.ManualConnect,()=>Expand(true));
             return;
         }
-        Dialog("iPhone im WLAN auswählen","Vergleiche den Gerätenamen und die IP-Adresse mit der Anzeige in LocalSend.",
-            "Manuell verbinden",()=>Expand(true));
+        Dialog(UiText.PickPeer,UiText.MatchPeer,
+            UiText.ManualConnect,()=>Expand(true));
         Recipients.ItemsSource=found;
         Recipients.Visibility=Visibility.Visible;
     }
@@ -318,13 +318,13 @@ public partial class SendView : UserControl
         var address=Address.Text.Trim();
         if(!LocalSend.IsLocalAddress(address))
         {
-            Validation.Text="Lokale IPv4-Adresse eingeben, z. B. 192.168.1.24";
+            Validation.Text=UiText.IPv4Hint;
             Validation.Visibility=Visibility.Visible;
             return;
         }
         Validation.Visibility=Visibility.Collapsed;
         Peer? device=null;
-        if(!await Run("Empfänger prüfen",async token=>device=await LocalSend.Identify(address,token)))
+        if(!await Run(UiText.CheckRecipient,async token=>device=await LocalSend.Identify(address,token)))
         {
             SetRecipient(null);
             Pin.Clear();
@@ -338,8 +338,8 @@ public partial class SendView : UserControl
     {
         if(!SendNow.IsEnabled || peer is not Peer target || sendPaths.Length==0)return;
         var paths=sendPaths;
-        Dialog("Empfänger bestätigen",$"{Count.Text}\n\n{target.Alias}  ·  {target.Address}\nZertifikat   {target.ShortId} …\n\nVergleiche Name und Adresse mit LocalSend auf dem iPhone. Nimm die Anfrage anschließend dort an.",
-            "Senden bestätigen",()=>Transfer(target,paths));
+        Dialog(UiText.ConfirmRecipient,(UiText.English ? $"{Count.Text}\n\n{target.Alias}  ·  {target.Address}\nCertificate   {target.ShortId} …\n\nCheck the name and address in LocalSend on your iPhone. Then accept the request there." : $"{Count.Text}\n\n{target.Alias}  ·  {target.Address}\nZertifikat   {target.ShortId} …\n\nVergleiche Name und Adresse mit LocalSend auf dem iPhone. Nimm die Anfrage anschließend dort an."),
+            UiText.ConfirmSend,()=>Transfer(target,paths));
     }
     async void Transfer(Peer target,string[] paths)
     {
@@ -348,12 +348,12 @@ public partial class SendView : UserControl
         string pin=Pin.Password;
         Pin.Clear();
         int sent=0;
-        if(!await Run("An iPhone senden",async token=>sent=await LocalSend.Send(target,paths,pin,progress.Report,token)))return;
-        string note=$"{sent} von {paths.Length} Dateien an {target.Alias} übertragen.";
+        if(!await Run(UiText.SendToIPhone,async token=>sent=await LocalSend.Send(target,paths,pin,progress.Report,token)))return;
+        string note=(UiText.English ? $"Sent {sent} of {paths.Length} files to {target.Alias}." : $"{sent} von {paths.Length} Dateien an {target.Alias} übertragen.");
         Host.RecordSend(note);
         if(sent==paths.Length){input.Clear();UpdateFiles();}
-        Dialog(sent==paths.Length?"Gesendet":"Auswahl teilweise angenommen",
-            note+"\n\nDie Originale bleiben auf dem PC."+(sent==paths.Length?"":" Deine Auswahl bleibt erhalten."));
+        Dialog(sent==paths.Length?UiText.Sent:UiText.Partial,
+            note+UiText.OriginalsStay+(sent==paths.Length?"":UiText.Kept));
     }
 
     async Task<bool> Run(string title,Func<CancellationToken,Task> run)
@@ -362,13 +362,13 @@ public partial class SendView : UserControl
         catch(LocalSend.PinRequiredException)
         {
             Expand(true);
-            Validation.Text="Bitte die PIN aus LocalSend eingeben und erneut senden.";
+            Validation.Text=UiText.RetryPin;
             Validation.Visibility=Visibility.Visible;
             Pin.Focus();
         }
         catch(OperationCanceledException)
         {
-            Dialog("Abgebrochen","Die Auswahl bleibt erhalten. Bereits übertragene Dateien bleiben auf dem iPhone.");
+            Dialog(UiText.Canceled,UiText.CanceledHint);
         }
         catch(Exception ex)
         {
@@ -376,17 +376,17 @@ public partial class SendView : UserControl
                 TimeoutException=>ex.Message,
                 IOException=>ex.Message,
                 HttpRequestException or System.Net.Sockets.SocketException=>
-                    "Prüfe WLAN, IP-Adresse und HTTPS in LocalSend (Port 53317). Suche das Gerät erneut, falls sich das Zertifikat geändert hat.",
-                _=>"Die Verbindung ist fehlgeschlagen. Öffne LocalSend auf dem iPhone und prüfe das Gerät erneut."
+                    UiText.CheckWifi,
+                _=>UiText.ConnectionFailed
             };
-            Dialog(title+" fehlgeschlagen",message);
+            Dialog(title+UiText.Failed,message);
         }
         return false;
     }
 
-    void Dialog(string title,string body,string next="Verstanden",Action? action=null)
+    void Dialog(string title,string body,string? next=null,Action? action=null)
     {
-        OverlayTitle.Text=title;OverlayText.Text=body;OverlayButton.Content=next;
+        OverlayTitle.Text=title;OverlayText.Text=body;OverlayButton.Content=next ?? UiText.GotIt;
         onContinue=action;Overlay.Visibility=Visibility.Visible;
         ContentScroller.IsEnabled=Header.IsEnabled=Footer.IsEnabled=false;
         DialogScroll.ScrollToTop();

@@ -437,3 +437,10 @@ progress::-moz-progress-bar{background:var(--accent)}
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
+
+.lang-link{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 6px;font-size:13px;font-weight:650;color:var(--body)}
+.lang-link:hover{color:var(--fg)}
+.lang-help{color:var(--body);max-width:70ch;line-height:1.55;margin:18px 0}
+@media(min-width:961px) and (max-width:1220px){.topbar{gap:20px}.topbar nav{gap:18px}.top-actions .coffee{display:none}}
+@media(max-width:415px){.topbar{padding-inline:7px;gap:4px}.brand{gap:5px;font-size:17px}.brand img{width:26px}.lang-link{padding:0 3px;font-size:12px}.top-actions{gap:2px}.top-actions .btn{padding-inline:7px}}
+@media(max-width:355px){.brand img{display:none}.top-actions .btn{font-size:11px}}

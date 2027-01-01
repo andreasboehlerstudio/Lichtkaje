@@ -54,12 +54,13 @@ public partial class MainWindow
     void Filter(Asset? focus=null)
     {
         if(adjustingView)return;
-        string type=Filters.Children.OfType<RadioButton>().FirstOrDefault(f=>f.IsChecked==true)?.Content.ToString()??"Alle";
+        string type=Filters.Children.OfType<RadioButton>().FirstOrDefault(f=>f.IsChecked==true)?.Tag as string ?? "all";
         string text=Query.Text.Trim();
         visible=all.Where(a=> (scope==null || scope.Value.Contains(a)) && (type switch
         {
-            "Fotos"=>a.Kind=="Foto","Live Photos"=>a.Kind=="Live Photo","Videos"=>a.Kind=="Video",
-            "Bearbeitet"=>a.HasRender, "Ohne Fassung"=>a.MissingRender,"Weitere"=>a.Kind=="Weitere",_=>true
+            "photo"=>a.Type==Asset.MediaKind.Photo, "live"=>a.Type==Asset.MediaKind.Live,
+            "video"=>a.Type==Asset.MediaKind.Video, "edited"=>a.HasRender,
+            "missing"=>a.MissingRender, "other"=>a.Type==Asset.MediaKind.Other, _=>true
         }) && (text.Length==0 || a.Parts.Any(p=>p.Relative.Contains(text,StringComparison.OrdinalIgnoreCase)))).ToList();
 
         bool calendar=IsCalendar;
@@ -71,11 +72,11 @@ public partial class MainWindow
         BrowserArea.Margin=details ? new Thickness(0,0,14,0) : new Thickness(0);
         PeriodBar.Visibility=scope.HasValue ? Visibility.Visible : Visibility.Collapsed;
         PeriodTitle.Text=scope?.Label ?? "";
-        MatchCount.Text=visible.Count==1 ? "1 Medium" : $"{Fmt.Number(visible.Count)} Medien";
+        MatchCount.Text=visible.Count==1 ? UiText.OneItem : (UiText.English ? $"{Fmt.Number(visible.Count)} items" : $"{Fmt.Number(visible.Count)} Medien");
         PickVisible.IsEnabled=visible.Count>0;
         EmptyLibrary.Visibility=visible.Count==0 ? Visibility.Visible : Visibility.Collapsed;
-        EmptyHint.Text=all.Count==0 ? "Noch keine Quelle eingelesen" : "Keine passenden Medien";
-        EmptyAction.Content=all.Count==0 ? "Quelle wählen" : "Alle Filter zurücksetzen";
+        EmptyHint.Text=all.Count==0 ? UiText.NoSource : UiText.NoMatches;
+        EmptyAction.Content=all.Count==0 ? UiText.ChooseSource : UiText.ResetFilters;
 
         AssetsList.Visibility=list && details ? Visibility.Visible : Visibility.Collapsed;
         Gallery.Visibility=!list && visible.Count>0 ? Visibility.Visible : Visibility.Collapsed;
@@ -148,11 +149,11 @@ public partial class MainWindow
     {
         int hidden=all.Count(a=>a.Selected)-visible.Count(a=>a.Selected);
         HiddenCount.Visibility=hidden>0 ? Visibility.Visible : Visibility.Collapsed;
-        HiddenCount.Text=$"Davon {Fmt.Number(hidden)} ausgeblendet";
+        HiddenCount.Text=(UiText.English ? $"{Fmt.Number(hidden)} hidden" : $"Davon {Fmt.Number(hidden)} ausgeblendet");
     }
     bool IncludeHidden()
     {
         if(HiddenCount.Visibility!=Visibility.Visible)return true;
-        return Confirm($"{Picked.Text}\n{HiddenCount.Text}\n\nAuch die ausgeblendeten Medien übertragen? Um nur die Treffer zu übertragen, wähle in der Mediathek „Nur sichtbare auswählen“.","Auswahl prüfen");
+        return Confirm((UiText.English ? $"{Picked.Text}\n{HiddenCount.Text}\n\nTransfer hidden items too? To transfer only the current results, choose “Select visible only” in the library." : $"{Picked.Text}\n{HiddenCount.Text}\n\nAuch die ausgeblendeten Medien übertragen? Um nur die Treffer zu übertragen, wähle in der Mediathek „Nur sichtbare auswählen“."),UiText.ReviewSelection);
     }
 }

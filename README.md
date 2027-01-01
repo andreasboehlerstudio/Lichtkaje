@@ -2,11 +2,15 @@
 
 # Lichtkaje für Windows
 
+[English guide](README.en.md) · [English website](https://andreasboehlerstudio.github.io/Lichtkaje/en.html)
+
+**Sprache**  Auf einem deutschsprachigen Windows startet Lichtkaje auf Deutsch, sonst auf Englisch. Wähle unter **Einstellungen → Sprache** Deutsch, English oder die Windows-Sprache und starte Lichtkaje neu. Die Sprachwahl verändert weder die Dateien noch vorhandene Archivpfade.
+
 Lichtkaje importiert Fotos, Videos und Live Photos vom iPhone über USB und prüft die Kopien auf dem PC. Für den Rückweg verwendet die App LocalSend im eigenen WLAN.
 
-**Version 0.3.1** · Windows x64 · .NET 10 Desktop Runtime x64
+**Version 0.4.0** · Windows x64 · .NET 10 Desktop Runtime x64
 
-**[Für Windows herunterladen (ZIP, 6,35 MB)](https://github.com/andreasboehlerstudio/Lichtkaje/releases/download/v0.3.1/Lichtkaje-0.3.1-Windows-x64.zip)** · [Versionshinweise und SHA-256](https://github.com/andreasboehlerstudio/Lichtkaje/releases/tag/v0.3.1)
+**[Für Windows herunterladen (ZIP)](https://github.com/andreasboehlerstudio/Lichtkaje/releases/download/v0.4.0/Lichtkaje-0.4.0-Windows-x64.zip)** · [Versionshinweise und SHA-256](https://github.com/andreasboehlerstudio/Lichtkaje/releases/tag/v0.4.0)
 
 [Website und interaktive Demo](https://andreasboehlerstudio.github.io/Lichtkaje/) · [Anleitung](https://andreasboehlerstudio.github.io/Lichtkaje/#anleitung) · [Häufige Fragen](https://andreasboehlerstudio.github.io/Lichtkaje/#faq)
 
@@ -92,8 +96,10 @@ Mit installiertem .NET SDK 10 oder 11 auf einem Windows-PC aus dem Projektordner
 ```powershell
 dotnet run --project tests/Tests.csproj -c Release
 dotnet run --project tests/Tests.csproj -c Release -- --ui
+dotnet run --project tests/Tests.csproj -c Release -- --english
+dotnet run --project tests/Tests.csproj -c Release -- --ui --english
 dotnet run --project tests/Tests.csproj -c Release -- --detect
-dotnet publish src/Lichtkaje.csproj -c Release --no-self-contained -o dist/Lichtkaje-0.3.1
+dotnet publish src/Lichtkaje.csproj -c Release --no-self-contained -o dist/Lichtkaje-0.4.0
 ```
 
 Der UI-Test verwendet ausschließlich künstliche Testdaten. Die Geräteabfrage ermittelt die Anzahl erreichbarer Apple-USB-Geräte. Die lokalen Tests prüfen unter anderem die Dateigruppen, Ein- und Ausgabe, den Schutz vor abweichenden Inhalten, das Entfernen an einer simulierten Quelle und das LocalSend-Protokoll mit einem simulierten Empfänger. Einstellungen und die letzten 100 Vorgänge landen lokal unter `%LOCALAPPDATA%\Lichtkaje`.

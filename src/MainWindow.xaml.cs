@@ -13,6 +13,7 @@ public record Entry(string Time,string Title,string Detail);
 public class Preferences
 {
     public string Folder { get; set; }=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),"Lichtkaje");
+    public string? UiLanguage { get; set; }
     public bool UseWpd { get; set; }
     public List<Entry> Events { get; set; }=[];
 }
@@ -39,9 +40,6 @@ public partial class MainWindow : Window
     public MainWindow(bool test)
     {
         if(test) config=Path.Combine(AppContext.BaseDirectory,"fixture-prefs.json");
-        InitializeComponent();
-        tabs=[HomeTab,LibraryTab,SendTab,HistoryTab,SettingsTab];
-        pages=[Home,Library,Send,History,Settings];
         try
         {
             var settings=config;
@@ -51,7 +49,14 @@ public partial class MainWindow : Window
             if(string.IsNullOrWhiteSpace(prefs.Folder)|| !Path.IsPathFullyQualified(prefs.Folder) || prefs.Events==null) prefs=new();
         }
         catch { prefs=new(); }
-        if(test)prefs.Folder=@"C:\Bilder\Lichtkaje";
+        if(!test) UiText.Configure(prefs.UiLanguage);
+        InitializeComponent();
+        tabs=[HomeTab,LibraryTab,SendTab,HistoryTab,SettingsTab];
+        pages=[Home,Library,Send,History,Settings];
+        LanguageSystem.IsChecked=prefs.UiLanguage is not ("de" or "en");
+        LanguageGerman.IsChecked=prefs.UiLanguage=="de";
+        LanguageEnglish.IsChecked=prefs.UiLanguage=="en";
+        if(test)prefs.Folder=UiText.English ? @"C:\Pictures\Lichtkaje" : @"C:\Bilder\Lichtkaje";
         if(!test)
         {
             Width=Math.Max(MinWidth,Math.Min(Width,SystemParameters.WorkArea.Width-36));
@@ -85,9 +90,9 @@ public partial class MainWindow : Window
             if(count==1 && current==null && active==null)
             {
                 Signal.Fill=(Brush)FindResource("Good");
-                SourceText.Text="iPhone erkannt  ·  USB";
-                HeroTitle.Text="Bereit zum Einlesen";
-                HeroText.Text="Entsperre dein iPhone und erlaube den Zugriff auf Fotos und Videos.";
+                SourceText.Text=UiText.Detected;
+                HeroTitle.Text=UiText.ReadyToScan;
+                HeroText.Text=UiText.AllowAccess;
             }
         }
         catch { /* The explicit scan reports driver problems. */ }
@@ -101,11 +106,11 @@ public partial class MainWindow : Window
             File.WriteAllText(config+".tmp",JsonSerializer.Serialize(prefs));
             File.Move(config+".tmp",config,true);
         }
-        catch(Exception ex){ Info("Einstellungen konnten nicht gespeichert werden.\n"+ex.Message); }
+        catch(Exception ex){ Info(UiText.SaveFailed+ex.Message); }
     }
     void Record(string title,string details)
     {
-        prefs.Events.Insert(0,new(DateTime.Now.ToString("dd.MM.yyyy  ·  HH:mm"),title,details));
+        prefs.Events.Insert(0,new(DateTime.Now.ToString(UiText.HistoryTimeFormat),title,details));
         if(prefs.Events.Count>100) prefs.Events.RemoveRange(100,prefs.Events.Count-100);
         Save();
     }
@@ -116,7 +121,7 @@ public partial class MainWindow : Window
     void Quit(object sender,RoutedEventArgs e)=>Close();
     void ClosingApp(object? sender,CancelEventArgs e)
     {
-        if(active!=null) {e.Cancel=true;if(Confirm("Vorgang abbrechen? Bereits geprüfte Kopien bleiben im Archiv.","Lichtkaje")) active.Cancel();return;}
+        if(active!=null) {e.Cancel=true;if(Confirm(UiText.CancelJob,"Lichtkaje")) active.Cancel();return;}
         closed=true;
         previews.Cancel();
         var old=current;
@@ -135,7 +140,7 @@ public partial class MainWindow : Window
         }
         if(index==1 && AssetsList.SelectedItem==null && visible.Count>0) AssetsList.SelectedIndex=0;
         if(index==3)
-            HistoryList.ItemsSource=prefs.Events.Count>0 ? prefs.Events.ToArray() : new []{new Entry("Lichtkaje","Noch keine Übertragungen","Nach dem ersten Import erscheint hier das Ergebnis.")};
+            HistoryList.ItemsSource=prefs.Events.Count>0 ? prefs.Events.ToArray() : new []{new Entry("Lichtkaje",UiText.NoTransfers,UiText.HistoryTip)};
         if(index==0) foreach(var item in all.Take(5)) LoadThumb(item);
         if(index==1)
         {
@@ -148,13 +153,13 @@ public partial class MainWindow : Window
     {
         Destination.Text=SettingsTarget.Text=PickedPath.Text=prefs.Folder;
         long room=Transfer.Free(prefs.Folder);
-        SpaceInfo.Text=room<0?"Speicherplatz unbekannt":Fmt.Size(room)+" frei";
+        SpaceInfo.Text=room<0?UiText.UnknownSpace:Fmt.Size(room)+UiText.FreeSuffix;
         SpaceInfo.Foreground=room is >=0 and < 2000000000 ? Brushes.SandyBrown:(Brush)FindResource("Dim");
         OpenArchive.IsEnabled=Directory.Exists(prefs.Folder);
     }
     void ChooseTarget(object sender,RoutedEventArgs e)
     {
-        var dialog=new OpenFolderDialog{Title="Zielordner für das Archiv auswählen"};
+        var dialog=new OpenFolderDialog{Title=UiText.SelectArchive};
         if(Directory.Exists(prefs.Folder))dialog.InitialDirectory=prefs.Folder;
         if(dialog.ShowDialog(this)!=true)return;
         prefs.Folder=dialog.FolderName;
@@ -162,7 +167,7 @@ public partial class MainWindow : Window
     }
     void BrowseArchive(object sender,RoutedEventArgs e)
     {
-        if(!Directory.Exists(prefs.Folder)){Info("Dieser Ordner wird beim ersten Import erstellt.");return;}
+        if(!Directory.Exists(prefs.Folder)){Info(UiText.NewFolder);return;}
         OpenShell(prefs.Folder);
     }
     void ViewFile(object sender,RoutedEventArgs e)
@@ -177,6 +182,14 @@ public partial class MainWindow : Window
         try{Launch(new ProcessStartInfo(path){UseShellExecute=true});}catch(Exception ex){Info(ex.Message);}
     }
     void ModeChanged(object sender,RoutedEventArgs e){if(ready) RefreshSelection();}
+    void LanguageChanged(object sender,RoutedEventArgs e)
+    {
+        if(!ready)return;
+        prefs.UiLanguage = sender==LanguageGerman ? "de" : sender==LanguageEnglish ? "en" : null;
+        LanguageNotice.Visibility=Visibility.Visible;
+        Save();
+    }
+
     void SourceModeChanged(object sender,RoutedEventArgs e)
     {
         if(!ready)return;
@@ -184,7 +197,7 @@ public partial class MainWindow : Window
     }
     void CancelWork(object sender,RoutedEventArgs e)
     {
-        active?.Cancel();StopButton.IsEnabled=false;WorkDetail.Text="Vorgang wird beendet …";
+        active?.Cancel();StopButton.IsEnabled=false;WorkDetail.Text=UiText.Stopping;
     }
     void Progress(Update u)
     {
@@ -192,7 +205,7 @@ public partial class MainWindow : Window
         WorkDetail.Text=u.Status;
         Bar.IsIndeterminate=u.Total<=0;
         Bar.Value=u.Percent;
-        WorkStatus.Text=u.Total<=0?"":$"{u.Percent:0} %   ·   {Fmt.Size(u.Done)} von {Fmt.Size(u.Total)}   ·   {u.Count} / {u.Files} Dateien";
+        WorkStatus.Text=u.Total<=0?"":(UiText.English ? $"{u.Percent:0}%   ·   {Fmt.Size(u.Done)} of {Fmt.Size(u.Total)}   ·   {u.Count} / {u.Files} files" : $"{u.Percent:0} %   ·   {Fmt.Size(u.Done)} von {Fmt.Size(u.Total)}   ·   {u.Count} / {u.Files} Dateien");
     }
     async Task<bool> Busy(string title,Func<CancellationToken,Task> run,bool propagate=false)
     {
@@ -200,26 +213,26 @@ public partial class MainWindow : Window
         using var cts=new CancellationTokenSource();
         active=cts;
         previews.Cancel();
-        WorkTitle.Text=title;WorkDetail.Text="Bitte warten …";WorkStatus.Text="";
+        WorkTitle.Text=title;WorkDetail.Text=UiText.Wait;WorkStatus.Text="";
         StopButton.IsEnabled=true;Bar.IsIndeterminate=true;
         Overlay.Visibility=Visibility.Visible;Pages.IsEnabled=Navigation.IsEnabled=false;
         StopButton.Focus();
         try { await run(cts.Token);return true; }
         catch(OperationCanceledException ex) when(propagate && !cts.IsCancellationRequested)
         {
-            throw new TimeoutException("LocalSend hat nicht rechtzeitig geantwortet.",ex);
+            throw new TimeoutException(UiText.PeerTimeout,ex);
         }
         catch(OperationCanceledException) when(!propagate)
         {
-            string reason=cts.IsCancellationRequested?"Abgebrochen":"Zeitüberschreitung";
-            Record(title+" · "+reason,"Bereits abgeschlossene Kopien bleiben erhalten.");
-            Info(reason+". Bereits abgeschlossene Kopien bleiben erhalten. Bei einem USB-Import kannst du dieselbe Auswahl erneut starten.");
+            string reason=cts.IsCancellationRequested?UiText.Canceled:UiText.Timeout;
+            Record(title+" · "+reason,UiText.ExistingCopies);
+            Info(reason+UiText.Resume);
         }
         catch(Exception ex) when(!propagate)
         {
-            var msg=ex is DllNotFoundException ? "Apple-Komponenten nicht verfügbar. Verwende Windows-USB oder prüfe Apple-Geräte für Windows.\n"+ex.Message : ex.Message;
-            Record(title+" · Angehalten",msg);
-            Info(msg+"\n\nBereits geprüfte Dateien bleiben erhalten."+(title.Contains("Entfernen")?" Prüfe den aktuellen Stand auf dem iPhone und im Protokoll.":""));
+            var msg=ex is DllNotFoundException ? UiText.AppleMissing+ex.Message : ex.Message;
+            Record(title+UiText.Stopped,msg);
+            Info(msg+UiText.VerifiedRemain+(title==UiText.RemoveAfterCheck?UiText.ReviewLog:""));
         }
         finally
         {
@@ -250,7 +263,7 @@ public partial class MainWindow : Window
                 }
             });
             if(fallback && current is WpdSource)
-                Info("Apple-Originale ist nicht erreichbar. Lichtkaje hat Windows-USB verwendet. Die Auswahl enthält nur die Dateien, die Windows sehen kann. Für zusätzliche Bearbeitungen prüfe die App „Apple-Geräte“.");
+                Info(UiText.Fallback);
         }
         else await StartImport();
     }
@@ -260,14 +273,14 @@ public partial class MainWindow : Window
     async void WpdClick(object sender,RoutedEventArgs e)=>await Scan(()=>new WpdSource());
     async void LocalClick(object sender,RoutedEventArgs e)
     {
-        var dialog=new OpenFolderDialog{Title="Lokalen Medienordner lesen"};
+        var dialog=new OpenFolderDialog{Title=UiText.ReadLocal};
         if(dialog.ShowDialog(this)==true)await Scan(()=>new FolderSource(dialog.FolderName));
     }
     public async Task Scan(Func<ISource> connect)
     {
         var result=new List<Asset>();
         ISource? next=null;
-        if(!await Busy("Mediathek einlesen",async token=>
+        if(!await Busy(UiText.ScanLibrary,async token=>
         {
             Action<string> status=((IProgress<string>)new Progress<string>(s=>{if(active!=null)WorkDetail.Text=s;})).Report;
             await ReadLocked(()=>
@@ -276,14 +289,14 @@ public partial class MainWindow : Window
                 next=connect();
                 int n=0;
                 var clock=Stopwatch.StartNew();
-                void Report(string s){if(clock.ElapsedMilliseconds>180){status($"{Fmt.Number(n)} Dateien  ·  {s}");clock.Restart();}}
+                void Report(string s){if(clock.ElapsedMilliseconds>180){status((UiText.English ? $"{Fmt.Number(n)} files  ·  {s}" : $"{Fmt.Number(n)} Dateien  ·  {s}"));clock.Restart();}}
                 var parts=new List<Part>();
                 foreach(var p in next.Scan(token,Report))
                 {
                     parts.Add(p);n++;Report(p.Folder);
                 }
                 token.ThrowIfCancellationRequested();
-                if(n==0)throw new IOException("Keine erreichbaren Medien. Prüfe, ob das iPhone entsperrt ist und die Originale lokal vorliegen.");
+                if(n==0)throw new IOException(UiText.NoMedia);
                 result=Asset.Group(parts);
                 return true;
             },token);
@@ -296,7 +309,7 @@ public partial class MainWindow : Window
         SetSource(next,result);
         ShowPage(next is FolderSource ? 1:0);
         if(next is AppleSource apple && apple.Warnings.Count>0)
-            Info($"{apple.Warnings.Count} Apple-Pfade konnten nicht gelesen werden. Der Import ist möglicherweise unvollständig.\n\n"+string.Join("\n",apple.Warnings.Take(3)));
+            Info((UiText.English ? $"Could not read {apple.Warnings.Count} Apple paths. The import may be incomplete.\n\n" : $"{apple.Warnings.Count} Apple-Pfade konnten nicht gelesen werden. Der Import ist möglicherweise unvollständig.\n\n")+string.Join("\n",apple.Warnings.Take(3)));
     }
     void SetSource(ISource? source,List<Asset> assets)
     {
@@ -306,10 +319,10 @@ public partial class MainWindow : Window
         Strip.ItemsSource=all.Take(5).ToArray();
         Strip.Visibility=source==null?Visibility.Collapsed:Visibility.Visible;
         HelpBox.Visibility=source!=null?Visibility.Collapsed:Visibility.Visible;
-        StripTitle.Text=source==null?"Vor dem Import":"Zuletzt aufgenommen";
-        StripLink.Content=source==null?"Hinweise":"Alle anzeigen";
-        SecondaryAction.Content=source==null?"Ordner öffnen":"Auswahl ändern";
-        SourceText.Text=source?.Label??"Kein iPhone verbunden";
+        StripTitle.Text=source==null?UiText.BeforeImport:UiText.Recent;
+        StripLink.Content=source==null?UiText.Tips:UiText.ShowAll;
+        SecondaryAction.Content=source==null?UiText.OpenFolder:UiText.EditSelection;
+        SourceText.Text=source?.Label??UiText.Disconnected;
         Signal.Fill=source==null ? Brushes.SandyBrown : (Brush)FindResource("Good");
         Filter();
         RefreshSelection();
@@ -352,7 +365,7 @@ public partial class MainWindow : Window
         DefaultPreview.Visibility=compare ? Visibility.Collapsed:Visibility.Visible;
         ExactPreview.Source=null;PreviewStatus.Text="";
         if(!compare||src==null)return;
-        PreviewStatus.Text=part.Name+" wird geladen …";
+        PreviewStatus.Text=part.Name+UiText.LoadingSuffix;
         var token=previews.Token;
         try
         {
@@ -377,10 +390,10 @@ public partial class MainWindow : Window
             },token);
             if(generation!=previewNumber || src!=current)return;
             ExactPreview.Source=bitmap;
-            PreviewStatus.Text=bitmap==null ? "Keine Vorschau · "+part.Name : part.Name;
+            PreviewStatus.Text=bitmap==null ? UiText.NoPreview+part.Name : part.Name;
         }
         catch(OperationCanceledException){if(generation==previewNumber)inspected=null;}
-        catch(Exception){if(generation==previewNumber)PreviewStatus.Text="Keine Vorschau · "+part.Name;}
+        catch(Exception){if(generation==previewNumber)PreviewStatus.Text=UiText.NoPreview+part.Name;}
 
     }
     void StripItemClick(object sender,RoutedEventArgs e)
@@ -412,7 +425,7 @@ public partial class MainWindow : Window
             var image=await ReadLocked(()=>
             {
                 var preview=src is AppleSource ? item.Parts.FirstOrDefault(x=>x.IsSourceImage || x.IsSourceMovie)??item.Preview
-                    : item.Kind=="Video" ? item.Parts.FirstOrDefault(x=>x.IsImage && x.Render)??item.Preview : item.Preview;
+                    : item.Type==Asset.MediaKind.Video ? item.Parts.FirstOrDefault(x=>x.IsImage && x.Render)??item.Preview : item.Preview;
                 using var input=src.Thumbnail(preview);
                 if(input==null) return null;
                 using var data=new MemoryStream();
@@ -458,18 +471,18 @@ public partial class MainWindow : Window
         if(!allowRemove && MoveMode.IsChecked==true){CopyMode.IsChecked=true;return;}
         bool move=MoveMode.IsChecked==true;
         string qty=Fmt.Size(pick.Sum(a=>a.Size));
-        HeroTitle.Text=has ? (pick.Length==1?"1 Medium ausgewählt":num+" Medien ausgewählt"):"iPhone verbinden";
-        HeroText.Text=has ? $"{qty}   ·   {Fmt.Number(pick.Sum(a=>a.Parts.Length))} Dateien   ·   {Fmt.Number(pick.Count(a=>a.HasRender))} mit Bearbeitung" :
-            "Per USB anschließen, entsperren und diesem PC vertrauen.";
+        HeroTitle.Text=has ? (pick.Length==1?UiText.OneSelected:num+UiText.SelectedSuffix):UiText.Connect;
+        HeroText.Text=has ? (UiText.English ? $"{qty}   ·   {Fmt.Number(pick.Sum(a=>a.Parts.Length))} files   ·   {Fmt.Number(pick.Count(a=>a.HasRender))} edited" : $"{qty}   ·   {Fmt.Number(pick.Sum(a=>a.Parts.Length))} Dateien   ·   {Fmt.Number(pick.Count(a=>a.HasRender))} mit Bearbeitung") :
+            UiText.ConnectTip;
         ActionIcon.Text=has?"\uE896":"\uE88E";
-        ActionText.Text=has?(move?"Auf PC verschieben":"Auf PC kopieren"):"iPhone einlesen";
+        ActionText.Text=has?(move?UiText.MoveToPc:UiText.CopyToPc):UiText.ScanIPhone;
         MainAction.IsEnabled=!has||pick.Length>0;
-        SafetyNote.Text=move?"Erst prüfen, dann separat bestätigen.":!has?"Kopien prüfen. Originale behalten.":current is AppleSource?"Nur kopieren. Zum Verschieben Windows-USB wählen.":
-            current is WpdSource && !allowRemove?"Verschieben gesperrt. Prüfe fehlende Fassungen oder USB-Rechte.":"Kopien prüfen. Originale behalten.";
-        string Counter(string kind)=>has?Fmt.Number(pick.Count(a=>a.Kind==kind)):"–";
-        Photos.Text=Counter("Foto");Live.Text=Counter("Live Photo");Videos.Text=Counter("Video");Other.Text=Counter("Weitere");
-        MoreRow.Visibility=pick.Any(a=>a.Kind=="Weitere")?Visibility.Visible:Visibility.Collapsed;
-        Picked.Text=$"{num} von {Fmt.Number(all.Count)} ausgewählt   ·   {qty}";
+        SafetyNote.Text=move?UiText.ConfirmAfterVerify:!has?UiText.KeepOriginals:current is AppleSource?UiText.AppleCopyOnly:
+            current is WpdSource && !allowRemove?UiText.MoveLocked:UiText.KeepOriginals;
+        string Counter(Asset.MediaKind kind)=>has?Fmt.Number(pick.Count(a=>a.Type==kind)):"–";
+        Photos.Text=Counter(Asset.MediaKind.Photo);Live.Text=Counter(Asset.MediaKind.Live);Videos.Text=Counter(Asset.MediaKind.Video);Other.Text=Counter(Asset.MediaKind.Other);
+        MoreRow.Visibility=pick.Any(a=>a.Type==Asset.MediaKind.Other)?Visibility.Visible:Visibility.Collapsed;
+        Picked.Text=(UiText.English ? $"{num} of {Fmt.Number(all.Count)} selected   ·   {qty}" : $"{num} von {Fmt.Number(all.Count)} ausgewählt   ·   {qty}");
         PickNone.IsEnabled=pick.Length>0;
         foreach(var group in groups)group.NotifySelection();
         UpdateHiddenCount();
@@ -488,27 +501,27 @@ public partial class MainWindow : Window
         var root=prefs.Folder;
         Receipt? receipt=null;
         Action<Update> progress=((IProgress<Update>)new Progress<Update>(Progress)).Report;
-        bool ok=await Busy("Auf den PC kopieren und prüfen",async token=>
+        bool ok=await Busy(UiText.CopyAndVerify,async token=>
         {
             receipt=await ReadLocked(()=>new Transfer(source,progress,token).Copy(pick,root),token);
         });
         DestinationChanged();
         if(!ok||receipt==null)return;
-        string text=$"{receipt.Items.Count} Dateien geprüft · {receipt.NewCount} neu · {Fmt.Size(receipt.Size)}";
-        Record("Import abgeschlossen",text+"\n"+root);
+        string text=(UiText.English ? $"{receipt.Items.Count} files verified · {receipt.NewCount} new · {Fmt.Size(receipt.Size)}" : $"{receipt.Items.Count} Dateien geprüft · {receipt.NewCount} neu · {Fmt.Size(receipt.Size)}");
+        Record(UiText.ImportComplete,text+"\n"+root);
         if(move && receipt.CanRemove && source.SupportsDelete &&
-           Confirm($"{text}\n\n{root}\n\nJetzt {pick.Length} ausgewählte Medien vom iPhone entfernen? Bei iCloud-Fotos werden sie auch in iCloud und auf synchronisierten Geräten gelöscht. Über USB sind unter Umständen nicht alle Bearbeitungen, Alben oder iCloud-Inhalte sichtbar. Ein späterer Dateiimport stellt die Bearbeitungsregler nicht wieder her.\n\nNur fortfahren, wenn du die Kopien geprüft hast und eine weitere Sicherung besitzt.","Originale wirklich vom iPhone entfernen?"))
+           Confirm((UiText.English ? $"{text}\n\n{root}\n\nRemove {pick.Length} selected items from your iPhone now? If you use iCloud Photos, they will also be deleted from iCloud and synced devices. Some edits, albums or iCloud content may be unavailable over USB. Importing the files later will not restore editable adjustments.\n\nOnly proceed if you have checked your copies and have a second backup." : $"{text}\n\n{root}\n\nJetzt {pick.Length} ausgewählte Medien vom iPhone entfernen? Bei iCloud-Fotos werden sie auch in iCloud und auf synchronisierten Geräten gelöscht. Über USB sind unter Umständen nicht alle Bearbeitungen, Alben oder iCloud-Inhalte sichtbar. Ein späterer Dateiimport stellt die Bearbeitungsregler nicht wieder her.\n\nNur fortfahren, wenn du die Kopien geprüft hast und eine weitere Sicherung besitzt."),UiText.ConfirmRemoval))
         {
-            var removed=await Busy("Entfernen nach erneuter Prüfung",async token=>
+            var removed=await Busy(UiText.RemoveAfterCheck,async token=>
                 await ReadLocked(()=>{new Transfer(source,progress,token).RemoveVerified(receipt);return true;},token));
-            if(removed)Record("Verschieben abgeschlossen",text+"\n"+root);
+            if(removed)Record(UiText.MoveComplete,text+"\n"+root);
             try { await ReadLocked(()=>{source.Dispose();return true;},CancellationToken.None); }
-            catch(Exception ex){Info("USB-Verbindung bereits beendet. "+ex.Message);}
+            catch(Exception ex){Info(UiText.UsbEnded+ex.Message);}
             SetSource(null,[]);ShowPage(0);
-            if(removed)Info(text+"\nDie ausgewählten USB-Dateien wurden entfernt.");
+            if(removed)Info(text+UiText.UsbRemoved);
             return;
         }
         var missing=pick.Count(a=>a.MissingRender);
-        Info(text+$"\n\n{root}\n\nDie Originale bleiben erhalten."+(missing==0?"":$"\n{missing} Einträge enthalten Bearbeitungsdaten ohne sichtbare Fassung. Prüfe den Apple-Modus."));
+        Info(text+(UiText.English ? $"\n\n{root}\n\nYour originals are unchanged." : $"\n\n{root}\n\nDie Originale bleiben erhalten.")+(missing==0?"":(UiText.English ? $"\n{missing} items have edit data without a visible edit. Check Apple Originals." : $"\n{missing} Einträge enthalten Bearbeitungsdaten ohne sichtbare Fassung. Prüfe den Apple-Modus.")));
     }
 }

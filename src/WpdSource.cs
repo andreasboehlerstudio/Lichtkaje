@@ -17,8 +17,8 @@ public sealed class WpdSource : ISource
     public WpdSource()
     {
         var phones=Phones();
-        if (phones.Length==0) throw new IOException("Kein iPhone über USB gefunden. Entsperre es und bestätige „Vertrauen“. Prüfe auch das Datenkabel und Apple-Geräte für Windows.");
-        if (phones.Length!=1) throw new IOException("Mehrere Apple-Geräte erkannt. Bitte nur das gewünschte iPhone per USB verbinden.");
+        if (phones.Length==0) throw new IOException(UiText.NoWpd);
+        if (phones.Length!=1) throw new IOException(UiText.MultipleDevices);
         device=phones[0];
         try
         {
@@ -39,7 +39,7 @@ public sealed class WpdSource : ISource
         {
             cancel.ThrowIfCancellationRequested();
             var (dir,depth)=pair;
-            if (depth>20 || !seen.Add(dir.Id)) throw new IOException("Die USB-Ordnerstruktur ist nicht eindeutig. Bitte erneut verbinden.");
+            if (depth>20 || !seen.Add(dir.Id)) throw new IOException(UiText.AmbiguousUsb);
             status(dir.Name);
             foreach(var entry in dir.EnumerateFileSystemInfos())
             {
@@ -53,29 +53,29 @@ public sealed class WpdSource : ISource
                 };
                 if(!file.IsMedia && !parent.Contains("DCIM",StringComparison.OrdinalIgnoreCase) &&
                     !System.Text.RegularExpressions.Regex.IsMatch(dir.Name,@"^(\d{6}|\d{3}APPLE)")) continue;
-                if(!files.TryAdd(file.Location,f)) throw new IOException($"USB-Pfad ist doppelt belegt: {f.Name}. Abbruch zum Schutz der Originale.");
+                if(!files.TryAdd(file.Location,f)) throw new IOException((UiText.English ? $"Duplicate USB path for {f.Name}. Stopped to protect your originals." : $"USB-Pfad ist doppelt belegt: {f.Name}. Abbruch zum Schutz der Originale."));
                 yield return file;
             }
         }
     }
     MediaFileInfo Checked(Part p)
     {
-        if(!files.TryGetValue(p.Location,out var reference)) throw new IOException("Diese Datei ist nicht mehr in der Geräteauswahl.");
+        if(!files.TryGetValue(p.Location,out var reference)) throw new IOException(UiText.UnavailableUsb);
         var file=device.GetFileInfo(p.Location);
         if(file.Id!=reference.Id || file.PersistentUniqueId!=p.PersistentId || (long)file.Length!=p.Size ||
             !file.FullName.Equals(p.Location,StringComparison.OrdinalIgnoreCase) ||
             (file.LastWriteTime??file.CreationTime)?.ToUniversalTime()!=p.Modified)
-            throw new IOException("USB-Datei hat sich geändert. Bitte iPhone neu einlesen.");
+            throw new IOException(UiText.UsbChanged);
         return file;
     }
     public Stream Open(Part p) => Checked(p).OpenRead();
     public Stream? Thumbnail(Part p) => files[p.Location].OpenThumbnail();
     public void Delete(Part p)
     {
-        if(!writable || string.IsNullOrWhiteSpace(p.PersistentId)) throw new IOException("Keine sichere Löschfreigabe von Windows. Das Original bleibt auf dem Gerät.");
+        if(!writable || string.IsNullOrWhiteSpace(p.PersistentId)) throw new IOException(UiText.UnsafeRemoval);
         var file=Checked(p);
         device.DeleteFile(file.FullName);
-        if(device.FileExists(file.FullName)) throw new IOException("iOS hat das Entfernen nicht bestätigt. Bitte iPhone prüfen.");
+        if(device.FileExists(file.FullName)) throw new IOException(UiText.NoConfirmation);
     }
     public void Dispose()
     {

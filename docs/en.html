@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080a10">
+  <title>Lichtkaje – Back up iPhone photos to your Windows PC over USB</title>
+  <meta name="description" content="Back up photos, videos and Live Photos from your iPhone to Windows. Lichtkaje groups related files, finds available edits and verifies each copy.">
+  <meta property="og:title" content="Lichtkaje – From iPhone to Windows">
+  <meta property="og:description" content="Your local photo archive on Windows. Import over USB, verify copies and send files back with LocalSend.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <link rel="canonical" href="https://andreasboehlerstudio.github.io/Lichtkaje/en.html">
+  <link rel="alternate" hreflang="en" href="https://andreasboehlerstudio.github.io/Lichtkaje/en.html">
+  <link rel="alternate" hreflang="de" href="https://andreasboehlerstudio.github.io/Lichtkaje/">
+  <meta property="og:url" content="https://andreasboehlerstudio.github.io/Lichtkaje/en.html">
+  <meta property="og:site_name" content="Lichtkaje">
+  <meta property="og:image" content="https://andreasboehlerstudio.github.io/Lichtkaje/assets/transfer.webp">
+  <meta property="og:image:alt" content="An iPhone with travel photos connected by cable">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/lichtkaje.png">
+  <link rel="apple-touch-icon" href="assets/lichtkaje.png">
+  <link rel="preload" href="assets/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script>try { if (localStorage.getItem('lichtkaje-theme')==='light') document.documentElement.dataset.theme='light' } catch {}</script>
+  <script defer src="app.js"></script>
+</head>
+<body id="start">
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 7h18M3 17h18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 13A9 9 0 0 1 11 3a9 9 0 1 0 9.9 10Z"/></symbol>
+    <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M3 9h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5ZM17 10h1.7a3 3 0 1 1 0 6H17M6 3l1 2.5m4-2.5 1 2.5"/></symbol>
+    <symbol id="i-cable" viewBox="0 0 24 24"><path d="M6 2v4m4-4v4M3.5 6h9v2a4.5 4.5 0 1 1-9 0ZM8 12.5V16a5 5 0 0 0 10 0v-4m-2.5 0h5V6.5h-5V12ZM17 6.5V3h2v3.5"/></symbol>
+    <symbol id="i-live" viewBox="0 0 24 24"><path d="M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM18.5 12a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0Z"/><circle cx="12" cy="12" r="10.5" stroke-dasharray=".1 3.2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 20 5v6c0 5.2-3.3 8.3-8 11-4.7-2.7-8-5.8-8-11V5l8-3ZM8.7 11.7l2.2 2.2 4.6-4.7"/></symbol>
+    <symbol id="i-disk" viewBox="0 0 24 24"><path d="M5 4h14l3 9H2L5 4ZM2 13v5c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-5M6 16.5h.2m3 0h.2"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.2 8.2a15 15 0 0 1 19.6 0M5.5 11.9a10 10 0 0 1 13 0M9 15.7a4.6 4.6 0 0 1 6 0M12 19h.01"/></symbol>
+    <symbol id="i-tick" viewBox="0 0 24 24"><path d="M4.5 12.3 10 18l10-12"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M5 16H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2Z"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><path d="M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM3 17l6-6 4 4 3-3 5 5M16 7h.01"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><path d="M4 4h12v16H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM16 10l6-4v12l-6-4"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 7h4m4 0h8M3 17h10m4 0h4M8 5h4v4H8zM13 15h4v4h-4z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5V2ZM14 2v5h5m-10 5h6m-6 4h4"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M3 4v6h6m-5.8-.6A9 9 0 1 1 4 17"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 10h14v11H5ZM8 10V7a4 4 0 1 1 8 0v3M12 15v2"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 8v5m0 3h.01M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0Z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM10 8l6 4-6 4Z"/></symbol>
+    <symbol id="i-win" viewBox="0 0 24 24"><path d="M1 1h10v10H1zM13 1h10v10H13zM1 13h10v10H1zM13 13h10v10H13z" fill="currentColor" stroke="none"/></symbol>
+  </svg>
+  <a class="skip" href="#inhalt">Skip to content</a>
+  <header class="masthead">
+    <div class="topbar">
+      <a class="brand" href="#start" aria-label="Lichtkaje – Back to top"><img src="assets/lichtkaje.png" alt="" width="36" height="36">Lichtkaje</a>
+      <nav id="nav" aria-label="Main navigation">
+        <a href="#funktionen">Features</a>
+        <a href="#vorschau">Preview</a>
+        <a href="#anleitung">Guide</a>
+        <a href="#faq">FAQ</a>
+        <a class="small-coffee" href="https://github.com/sponsors/andreasboehlerstudio" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" class="icon "><use href="#i-coffee"></use></svg> Buy me a coffee</a>
+      </nav>
+      <div class="top-actions">
+        <a class="lang-link" href="./" lang="de" hreflang="de" aria-label="Deutsch">DE</a>
+        <button id="theme" class="icon-btn" type="button" aria-label="Switch to light mode" title="Switch theme"><svg aria-hidden="true" class="icon sun"><use href="#i-sun"></use></svg><svg aria-hidden="true" class="icon moon"><use href="#i-moon"></use></svg></button>
+        <a class="btn muted coffee" href="https://github.com/sponsors/andreasboehlerstudio" target="_blank" rel="noopener noreferrer" title="Support Andreas Böhler via GitHub Sponsors"><svg aria-hidden="true" class="icon "><use href="#i-coffee"></use></svg> Buy me a coffee</a>
+        <a class="btn primary" href="https://github.com/andreasboehlerstudio/Lichtkaje/releases/download/v0.4.0/Lichtkaje-0.4.0-Windows-x64.zip"><svg aria-hidden="true" class="icon "><use href="#i-download"></use></svg>Download</a>
+        <button class="icon-btn" id="hamburger" aria-controls="nav" aria-expanded="false" aria-label="Open menu" type="button"><svg aria-hidden="true" class="icon open"><use href="#i-menu"></use></svg><svg aria-hidden="true" class="icon shut"><use href="#i-x"></use></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="inhalt">
+    <section class="hero" aria-labelledby="headline">
+      <div class="wrap hero-inner">
+        <div class="intro">
+          <a class="news" href="#zurueck"><b>v0.4.0</b><span>Send files back with LocalSend</span><svg aria-hidden="true" class="icon "><use href="#i-right"></use></svg></a>
+          <h1 id="headline">From iPhone.<br><span class="gradient">To Windows.</span></h1>
+          <p class="lead">Back up photos, videos and Live Photos to your PC over USB. Lichtkaje groups related files, finds available edits and verifies each copy. Send files back over Wi-Fi with LocalSend.</p>
+          <div class="actions">
+            <a class="btn primary" href="https://github.com/andreasboehlerstudio/Lichtkaje/releases/download/v0.4.0/Lichtkaje-0.4.0-Windows-x64.zip"><svg aria-hidden="true" class="icon "><use href="#i-win"></use></svg>Download for Windows</a>
+            <button type="button" class="btn muted" data-demo><svg aria-hidden="true" class="icon "><use href="#i-play"></use></svg>Try the demo</button>
+          </div>
+          <div class="file-note">Windows x64 <span>·</span> ZIP, 8.57 MB <span>·</span> <a href="#windows">Requirements</a></div>
+        </div>
+        <div class="art" aria-hidden="true">
+          <img class="night" src="assets/transfer.webp" alt="" width="1536" height="1024" fetchpriority="high">
+          <img class="day" src="assets/transfer-hell.webp" alt="" width="1536" height="1024" loading="lazy">
+        </div>
+      </div>
+    </section>
+    <ul class="wrap benefits" aria-label="At a glance">
+      <li><svg aria-hidden="true" class="icon "><use href="#i-cable"></use></svg><div><strong>Direct USB</strong><span>From iPhone to PC</span></div></li>
+      <li><svg aria-hidden="true" class="icon "><use href="#i-live"></use></svg><div><strong>Live Photos</strong><span>Photo and video together</span></div></li>
+      <li><svg aria-hidden="true" class="icon "><use href="#i-shield"></use></svg><div><strong>Verified copies</strong><span>SHA-256 comparison</span></div></li>
+      <li><svg aria-hidden="true" class="icon "><use href="#i-disk"></use></svg><div><strong>Local archive</strong><span>No cloud required</span></div></li>
+    </ul>
+
+    <section id="funktionen" class="wrap section split problem" aria-labelledby="frage">
+      <div class="copy">
+        <p class="eyebrow">The Windows problem</p>
+        <h2 id="frage">One photo on your iPhone.<br><span class="muted-title">Four files on your PC?</span></h2>
+        <p>You need space on your iPhone. You open File Explorer and find a still image, a movie and two more files with almost the same name. Which one has your edits?</p>
+        <p>Lichtkaje groups the files it recognizes. Before you move anything, check whether you have the edited version and see which originals you should keep on your phone.</p>
+        <button type="button" class="text-btn" data-demo>Try the example <svg aria-hidden="true" class="icon "><use href="#i-right"></use></svg></button>
+      </div>
+      <figure class="file-example surface">
+        <div class="shot">
+          <img src="assets/amalfi.webp" width="1040" height="500" alt="Sunset on the Amalfi Coast" loading="lazy">
+          <span><svg aria-hidden="true" class="icon "><use href="#i-live"></use></svg> LIVE</span>
+        </div>
+        <figcaption><strong>Edited Live Photo</strong><span>Example · 4 files</span></figcaption>
+        <ul class="files">
+          <li><svg aria-hidden="true" class="icon "><use href="#i-photo"></use></svg><span>IMG_0142.HEIC</span><em>Original photo</em></li>
+          <li><svg aria-hidden="true" class="icon "><use href="#i-film"></use></svg><span>IMG_0142.MOV</span><em>Motion</em></li>
+          <li><svg aria-hidden="true" class="icon "><use href="#i-edit"></use></svg><span>IMG_E0142.JPG</span><em>Edited version</em></li>
+          <li><svg aria-hidden="true" class="icon "><use href="#i-file"></use></svg><span>IMG_0142.AAE</span><em>Edit data</em></li>
+        </ul>
+      </figure>
+    </section>
+
+    <section id="vorschau" class="showcase section" aria-labelledby="preview-title">
+      <div class="wrap">
+        <div class="center">
+          <p class="eyebrow">Inside the app</p>
+          <h2 id="preview-title">Find the right moment.</h2>
+          <p>Browse an entire year or inspect a single Live Photo. Switch views below to explore the app with sample photos.</p>
+        </div>
+        <div class="switcher" role="group" aria-label="Choose an app view">
+          <button data-index="0" aria-pressed="false">Overview</button>
+          <button data-index="1" aria-pressed="false">Years</button>
+          <button data-index="2" aria-pressed="true">Months</button>
+          <button data-index="3" aria-pressed="false">Grid</button>
+          <button data-index="4" aria-pressed="false">List</button>
+          <button data-index="5" aria-pressed="false">Send</button>
+        </div>
+        <figure class="preview">
+          <button type="button" class="screen" id="zoom" aria-label="Enlarge preview">
+            <img id="screen-image" src="assets/monate-en.png" alt="Lichtkaje’s month view showing six sample pictures" width="1060" height="675" loading="lazy">
+            <span class="expand"><svg aria-hidden="true" class="icon "><use href="#i-expand"></use></svg></span>
+          </button>
+          <figcaption class="controls">
+            <button type="button" class="icon-btn" data-dir="-1" aria-label="Previous view"><svg aria-hidden="true" class="icon "><use href="#i-prev"></use></svg></button>
+            <span aria-live="polite" id="screen-caption">Select whole months or open a month in the grid.</span>
+            <button type="button" class="icon-btn" data-dir="1" aria-label="Next view"><svg aria-hidden="true" class="icon "><use href="#i-next"></use></svg></button>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="wrap section split check-section" aria-labelledby="check-title">
+      <div class="copy">
+        <p class="eyebrow">Verify and move</p>
+        <h2 id="check-title">Did everything make it?</h2>
+        <p>If the cable comes loose, start the same import again. Lichtkaje checks existing copies and restarts the interrupted file from the beginning.</p>
+        <ul class="checks">
+          <li><svg aria-hidden="true" class="icon "><use href="#i-shield"></use></svg><div><strong>Every copy is verified.</strong> Lichtkaje compares the SHA-256 checksum of the source data it read with the checksum of the saved file on your PC.</div></li>
+          <li><svg aria-hidden="true" class="icon "><use href="#i-copy"></use></svg><div><strong>Same name, different content?</strong> The new file and its companions go into a separate version folder. Existing files are preserved.</div></li>
+          <li><svg aria-hidden="true" class="icon "><use href="#i-lock"></use></svg><div><strong>You control removal.</strong> Copying leaves the originals on your iPhone. Moving requires Windows USB, write access and separate confirmation.</div></li>
+        </ul>
+      </div>
+      <div class="check-art">
+        <div class="surface compare">
+          <div class="compare-head"><span class="icon-box"><svg aria-hidden="true" class="icon "><use href="#i-shield"></use></svg></span><div><strong>Resume import</strong><small>Example after an interruption</small></div></div>
+          <div class="route"><span>iPhone</span><i></i><svg aria-hidden="true" class="icon "><use href="#i-cable"></use></svg><i></i><span>PC archive</span></div>
+          <div class="indicator"><div><svg aria-hidden="true" class="icon "><use href="#i-photo"></use></svg>IMG_0142.HEIC</div><small><svg aria-hidden="true" class="icon "><use href="#i-tick"></use></svg>Already present</small></div>
+          <div class="indicator"><div><svg aria-hidden="true" class="icon "><use href="#i-film"></use></svg>IMG_0142.MOV</div><small><svg aria-hidden="true" class="icon "><use href="#i-replay"></use></svg>Newly copied</small></div>
+          <div class="indicator"><div><svg aria-hidden="true" class="icon "><use href="#i-edit"></use></svg>IMG_E0142.JPG</div><small><svg aria-hidden="true" class="icon "><use href="#i-tick"></use></svg>Verified</small></div>
+          <div class="indicator"><div><svg aria-hidden="true" class="icon "><use href="#i-file"></use></svg>IMG_0142.AAE</div><small><svg aria-hidden="true" class="icon "><use href="#i-tick"></use></svg>Verified</small></div>
+          <div class="result"><svg aria-hidden="true" class="icon "><use href="#i-shield"></use></svg>4 of 4 files verified in the archive</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section split send" id="zurueck" aria-labelledby="send-title">
+      <div class="copy">
+        <p class="eyebrow">LocalSend</p>
+        <h2 id="send-title">Back to<br><span class="gradient">your iPhone.</span></h2>
+        <p>Finished editing a video on your PC? Connect both devices to the same Wi-Fi and open LocalSend on your iPhone. Lichtkaje handles the PC side.</p>
+        <p>Drag files into “Send to iPhone”, select your device and accept the transfer on your phone. The files stay on your PC.</p>
+        <a class="text-btn" href="https://apps.apple.com/us/app/localsend/id1661733229" target="_blank" rel="noopener noreferrer">LocalSend on the App Store <svg aria-hidden="true" class="icon "><use href="#i-ext"></use></svg></a>
+      </div>
+      <button type="button" class="screen" id="zoom-send" aria-label="Enlarge Send to iPhone">
+        <img src="assets/senden-en.png" width="1400" height="850" loading="lazy" alt="The Lichtkaje drop area and LocalSend device search">
+        <span class="expand"><svg aria-hidden="true" class="icon "><use href="#i-expand"></use></svg></span>
+      </button>
+    </section>
+
+    <section class="wrap section download-section" id="windows" aria-labelledby="download-title">
+      <div class="download-box">
+        <div>
+          <div class="download-logo"><img src="assets/lichtkaje.png" width="54" height="54" alt=""><span>Lichtkaje <b>0.4.0</b></span></div>
+          <h2 id="download-title">Ready for your<br>first photo backup?</h2>
+          <a class="btn primary" href="https://github.com/andreasboehlerstudio/Lichtkaje/releases/download/v0.4.0/Lichtkaje-0.4.0-Windows-x64.zip"><svg aria-hidden="true" class="icon "><use href="#i-download"></use></svg>Download for Windows</a>
+          <p class="file-note">Windows x64 <span>·</span> ZIP, 8.57 MB <span>·</span> <a href="https://github.com/andreasboehlerstudio/Lichtkaje/releases/tag/v0.4.0">Release notes</a></p>
+        </div>
+        <div class="requirements">
+          <h3>What you need</h3>
+          <ul>
+            <li><svg aria-hidden="true" class="icon "><use href="#i-win"></use></svg><span><strong>Windows for x64 PCs</strong><small>Extract the ZIP and open Lichtkaje.exe</small></span></li>
+            <li><svg aria-hidden="true" class="icon "><use href="#i-disk"></use></svg><a href="https://dotnet.microsoft.com/en-us/download/dotnet/10.0" target="_blank" rel="noopener noreferrer"><strong>.NET Desktop Runtime 10 <svg aria-hidden="true" class="icon "><use href="#i-ext"></use></svg></strong><small>Windows x64 from Microsoft</small></a></li>
+            <li><svg aria-hidden="true" class="icon "><use href="#i-cable"></use></svg><a href="https://apps.microsoft.com/detail/9np83lwlpz9k?hl=en-us&amp;gl=US" target="_blank" rel="noopener noreferrer"><strong>Apple Devices for Windows <svg aria-hidden="true" class="icon "><use href="#i-ext"></use></svg></strong><small>For imports over a USB data cable</small></a></li>
+          </ul>
+          <details class="hash">
+            <summary>Download SHA-256 checksum <svg aria-hidden="true" class="icon "><use href="#i-plus"></use></svg></summary>
+            <p>The executable is unsigned. Open PowerShell in your download folder and compare your ZIP’s checksum with the value below.</p>
+            <code>Get-FileHash .\Lichtkaje-0.4.0-Windows-x64.zip</code>
+            <code id="digest">EBA1891B8FB1657FDB85D2333AC31BE28F0780D9F817DCAF2330D1D4CC8EA931</code>
+            <button type="button" class="text-btn" id="copy-hash"><svg aria-hidden="true" class="icon "><use href="#i-copy"></use></svg><span aria-live="polite">Copy checksum</span></button>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section guide" id="anleitung" aria-labelledby="guide-title">
+      <p class="eyebrow">Guide</p>
+      <h2 id="guide-title">Three steps to a local archive.</h2>
+      <p class="lang-help">Lichtkaje uses German on German-language Windows and English elsewhere. To switch, go to Settings → Language, then restart the app.</p>
+      <ol class="steps">
+        <li><div class="step-number">01</div><h3>Connect your iPhone</h3>
+          <p>Connect via USB, unlock your iPhone and tap “Trust” if prompted. Download any iCloud-only originals first. In Photos settings, select “Keep Originals” for transfers to a Mac or PC.</p>
+          <a class="text-btn" href="https://support.apple.com/en-us/120267" target="_blank" rel="noopener noreferrer">Apple’s guide <svg aria-hidden="true" class="icon "><use href="#i-ext"></use></svg></a></li>
+        <li><div class="step-number">02</div><h3>Choose your photos</h3>
+          <p>Click “Scan iPhone”. All items start selected. In the library, click “Deselect all”, then pick a few photos or select a month or year.</p>
+          <a class="text-btn" href="#vorschau">Explore the library <svg aria-hidden="true" class="icon "><use href="#i-right"></use></svg></a></li>
+        <li><div class="step-number">03</div><h3>Copy and verify</h3>
+          <p>Choose a destination and click “Copy to PC”. Open the folder in Lichtkaje. Check your photos and play a video before you consider removing anything.</p>
+          <button type="button" class="text-btn" data-demo>Try the example <svg aria-hidden="true" class="icon "><use href="#i-right"></use></svg></button></li>
+      </ol>
+      <div class="caution"><svg aria-hidden="true" class="icon "><use href="#i-alert"></use></svg><p><strong>Before deleting anything</strong> Make a second, independent backup. If <a href="https://support.apple.com/en-us/108782" target="_blank" rel="noopener noreferrer">iCloud Photos</a> is on, deletions also affect iCloud and synced devices.</p></div>
+    </section>
+    <section class="wrap section faq" id="faq" aria-labelledby="faq-title">
+      <div>
+        <p class="eyebrow">FAQ</p>
+        <h2 id="faq-title">Frequently asked questions</h2>
+        <p>Still have questions?</p>
+        <a class="text-btn" href="mailto:info@andreasboehler.com?subject=Lichtkaje">Contact Andreas <svg aria-hidden="true" class="icon "><use href="#i-ext"></use></svg></a>
+      </div>
+      <div class="answers">
+        <details open>
+          <summary>Can I delete photos from my iPhone after a backup?<svg aria-hidden="true" class="icon "><use href="#i-plus"></use></svg></summary>
+          <p>Check the copies on your PC and make a second backup. Only Windows USB can remove files after a second check and separate confirmation. This requires write access and unique file IDs. A detected missing edit blocks moving. If removal is interrupted, check the device and log. With iCloud Photos on, deletions sync across devices.</p>
+        </details>
+        <details>
+          <summary>Will I keep my edits?<svg aria-hidden="true" class="icon "><use href="#i-plus"></use></svg></summary>
+          <p>Lichtkaje looks for the original, the edited file and edit data. What you can save depends on what your iPhone makes available. An AAE file alone cannot show the edited photo. If you see “Missing edit”, keep the photo on your iPhone. The archive cannot restore Apple’s editable sliders.</p>
+        </details>
+        <details>
+          <summary>What happens to Live Photos?<svg aria-hidden="true" class="icon "><use href="#i-plus"></use></svg></summary>
+          <p>A Live Photo pairs a still image with a short MOV clip. Lichtkaje finds matching original names in the same folder and copies both files. LocalSend transfers them back as separate files. Apple Photos may not combine them into a Live Photo again.</p>
+        </details>
+        <details>
+          <summary>Why are some photos missing?<svg aria-hidden="true" class="icon "><use href="#i-plus"></use></svg></summary>
+          <p>With optimized storage, some originals may be in iCloud only. Download them to your phone at full resolution before importing. Apple Originals is read-only and looks for edits. Windows USB uses the files Windows can see. The two views may differ.</p>
+        </details>
+        <details>
+          <summary>What if my iPhone isn’t detected?<svg aria-hidden="true" class="icon "><use href="#i-plus"></use></svg></summary>
+          <p>Check that your USB cable supports data. Install Apple Devices for Windows, unlock your iPhone and tap “Trust”. Try “Scan iPhone” again, or choose “Windows USB” in the sidebar.</p>
+        </details>
+        <details>
+          <summary>Where does Lichtkaje store my photos?<svg aria-hidden="true" class="icon "><use href="#i-plus"></use></svg></summary>
+          <p>Choose a folder on your PC. Import logs in the .lichtkaje subfolder contain file names, paths, sizes and checksums. USB import requires no Lichtkaje account. To keep copies local, choose a folder outside cloud sync directories.</p>
+        </details>
+        <details>
+          <summary>Does this replace a full iPhone backup?<svg aria-hidden="true" class="icon "><use href="#i-plus"></use></svg></summary>
+          <p>No. Lichtkaje copies media files accessible over USB. It cannot restore your entire phone, apps, photo library database, favorites or albums.</p>
+        </details>
+        <details>
+          <summary>Do I need LocalSend on my PC?<svg aria-hidden="true" class="icon "><use href="#i-plus"></use></svg></summary>
+          <p>USB import works without LocalSend. To send files back, open LocalSend on your iPhone, allow local network access and leave it open. If discovery fails, enter the phone’s local IPv4 address from LocalSend in Lichtkaje.</p>
+        </details>
+      </div>
+    </section>
+    <section class="outro" aria-labelledby="outro-title">
+      <div class="wrap center">
+        <img src="assets/lichtkaje.png" width="72" height="72" alt="" loading="lazy">
+        <h2 id="outro-title">Your photos. <span class="gradient">Your archive.</span></h2>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/andreasboehlerstudio/Lichtkaje/releases/download/v0.4.0/Lichtkaje-0.4.0-Windows-x64.zip"><svg aria-hidden="true" class="icon "><use href="#i-win"></use></svg>Download for Windows</a>
+          <a class="btn muted" href="https://github.com/sponsors/andreasboehlerstudio" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" class="icon "><use href="#i-coffee"></use></svg>Buy me a coffee</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <div class="footer-main">
+        <div><a class="brand" href="#start" aria-label="Lichtkaje – Back to top"><img src="assets/lichtkaje.png" alt="" width="36" height="36">Lichtkaje</a><p>A Windows app by Andreas Böhler.</p></div>
+        <div><h3>Lichtkaje</h3><a href="#funktionen">Features</a><a href="#vorschau">Preview</a><a href="#windows">Requirements</a></div>
+        <div><h3>Help</h3><a href="#anleitung">Guide</a><a href="#faq">Frequently asked questions</a><a href="mailto:info@andreasboehler.com?subject=Lichtkaje">Contact</a></div>
+        <div><h3>Project</h3><a href="https://github.com/sponsors/andreasboehlerstudio" target="_blank" rel="noopener noreferrer">GitHub Sponsors <svg aria-hidden="true" class="icon "><use href="#i-ext"></use></svg></a><a href="https://github.com/andreasboehlerstudio/Lichtkaje" target="_blank" rel="noopener noreferrer">Source code on GitHub <svg aria-hidden="true" class="icon "><use href="#i-ext"></use></svg></a><a href="assets/inter-LICENSE.txt">Font license</a></div>
+      </div>
+      <div class="credits"><span>© 2026–2027 Andreas Böhler</span>
+        <a href="https://andreasboehlerstudio.github.io/boehlerai/legal.html#impressum" target="_blank" rel="noopener noreferrer">Legal notice</a>
+        <button type="button" id="privacy-open">Privacy</button>
+        <a href="#start" aria-label="Back to top"><svg aria-hidden="true" class="icon "><use href="#i-up"></use></svg></a>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="demo" class="modal" aria-labelledby="demo-title">
+    <div class="modal-heading">
+      <span class="eyebrow">Interactive demo</span>
+      <button type="button" class="icon-btn" data-close aria-label="Close demo"><svg aria-hidden="true" class="icon "><use href="#i-x"></use></svg></button>
+    </div>
+    <h2 id="demo-title">What reaches your PC?</h2>
+    <p>Try importing a sample photo. This demo has no access to your iPhone or your files.</p>
+    <div class="demo-cover">
+      <img src="assets/amalfi.webp" width="86" height="60" alt="">
+      <div><b>Amalfi Coast</b><span>Live Photo · Edited</span></div>
+      <svg aria-hidden="true" class="icon "><use href="#i-live"></use></svg>
+    </div>
+    <label class="check-label"><input id="missing" type="checkbox">Simulate a missing edited file</label>
+    <ul class="demo-files">
+      <li><svg aria-hidden="true" class="icon "><use href="#i-photo"></use></svg><span>IMG_0142.HEIC</span><small>Original</small></li>
+      <li><svg aria-hidden="true" class="icon "><use href="#i-film"></use></svg><span>IMG_0142.MOV</span><small>Motion</small></li>
+      <li><svg aria-hidden="true" class="icon "><use href="#i-edit"></use></svg><span>IMG_E0142.JPG</span><small>Edited</small></li>
+      <li><svg aria-hidden="true" class="icon "><use href="#i-file"></use></svg><span>IMG_0142.AAE</span><small>Edit data</small></li>
+    </ul>
+    <progress max="4" value="0" aria-label="Simulated import"></progress>
+    <p class="demo-status" role="status"></p>
+    <div class="demo-actions">
+      <button class="btn primary" id="demo-run" type="button">Start test copy</button>
+      <button class="btn muted" id="demo-reset" type="button"><svg aria-hidden="true" class="icon "><use href="#i-replay"></use></svg>Reset</button>
+    </div>
+  </dialog>
+  <dialog class="viewer" id="viewer" aria-label="App preview">
+    <div class="modal-heading"><strong id="viewer-title">Library</strong><button class="icon-btn" data-close type="button" aria-label="Close preview"><svg aria-hidden="true" class="icon "><use href="#i-x"></use></svg></button></div>
+    <img alt="" id="viewer-image">
+    <div class="controls">
+      <button type="button" class="icon-btn" data-dir="-1" aria-label="Previous image"><svg aria-hidden="true" class="icon "><use href="#i-prev"></use></svg></button>
+      <span id="viewer-caption" aria-live="polite"></span>
+      <button type="button" class="icon-btn" data-dir="1" aria-label="Next image"><svg aria-hidden="true" class="icon "><use href="#i-next"></use></svg></button>
+    </div>
+  </dialog>
+  <dialog class="modal" id="privacy" aria-labelledby="privacy-title">
+    <div class="modal-heading"><h2 id="privacy-title">Privacy</h2><button class="icon-btn" data-close type="button" aria-label="Close"><svg aria-hidden="true" class="icon "><use href="#i-x"></use></svg></button></div>
+    <p>This site uses no analytics or advertising services. Images and fonts are served with the site. Your browser saves your light or dark theme preference locally. You can clear it in your browser’s site data.</p>
+    <p>The demo uses sample data only. It does not access your phone or files on your computer.</p>
+    <p>This website is hosted on GitHub Pages. GitHub logs visitor IP addresses for security. See the <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub Privacy Statement</a>.</p>
+    <p>Links to sites such as GitHub Sponsors, Apple and Microsoft open when you select them. Their respective privacy policies apply.</p>
+    <p>Privacy questions about Lichtkaje<br><a href="mailto:info@andreasboehler.com">Andreas Böhler · info@andreasboehler.com</a></p>
+  </dialog>
+</body>
+</html>

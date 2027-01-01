@@ -49,15 +49,15 @@ static partial class Program
         Drag(view,DragDrop.PreviewDragOverEvent,data);
         Check(Drag(view,DragDrop.PreviewDropEvent,data)==DragDropEffects.Copy && list.Items.Count==3 && !cue.IsVisible,
             "route multiple files and omit duplicate paths");
-        var phone=new Peer("192.168.1.24","iPhone von Mia",new string('A',64));
+        var phone=new Peer("192.168.1.24",UiText.English ? "Mia’s iPhone" : "iPhone von Mia",new string('A',64));
         view.SetRecipient(phone);
         rendered.IsChecked=true;
-        Check(!send.IsEnabled && Part<TextBlock>("ModeNote").Text.Contains("fehlt"),"protect missing rendered edits");
+        Check(!send.IsEnabled && Part<TextBlock>("ModeNote").Text.Contains(UiText.English ? "missing" : "fehlt"),"protect missing rendered edits");
         Check(Drag(view,DragDrop.PreviewDropEvent,Files(edit))==DragDropEffects.Copy && list.Items.Count==1 &&
             ((SendView.Row)list.Items[0]).File.Location==edit && send.IsEnabled,"append render and send only visible edit");
         bundle.IsChecked=true;
         await Task.Delay(220);
-        Check(list.Items.Count==4 && Part<TextBlock>("Count").Text.StartsWith("4 Dateien"),"original, video, edit and sidecar included");
+        Check(list.Items.Count==4 && Part<TextBlock>("Count").Text.StartsWith(UiText.English ? "4 files" : "4 Dateien"),"original, video, edit and sidecar included");
         save("send-ready");
         ButtonClick("SendNow");
         Check(overlay.IsVisible && Part<TextBlock>("OverlayText").Text.Contains(phone.Address) &&

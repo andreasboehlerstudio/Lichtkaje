@@ -31,6 +31,7 @@ static partial class Program
 
     [STAThread] static int Main(string[] args)
     {
+        UiText.Configure(args.Contains("--english") ? "en" : "de");
         Directory.CreateDirectory(Sample);
         try
         {
@@ -44,6 +45,12 @@ static partial class Program
             }
             if(args is ["--localsend-cli",var alias] && alias.StartsWith("Lichtkaje-QA-"))return Ui(alias);
             if(args.Contains("--ui"))return Ui();
+            var de=System.Globalization.CultureInfo.GetCultureInfo("de-AT");
+            var fr=System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
+            Check(UiText.Resolve(null,de)=="de" && UiText.Resolve(null,fr)=="en","system language defaults");
+            Check(UiText.Resolve("en",de)=="en" && UiText.Resolve("de",fr)=="de","explicit language overrides Windows");
+            Check(Fmt.Number(2423)==(UiText.English ? "2,423" : "2.423"),"language-specific number formatting");
+            Check(UiText.ConfirmRemoval==(UiText.English ? "Remove originals from your iPhone?" : "Originale wirklich vom iPhone entfernen?"),"localized removal warning");
             Core();
             Send().GetAwaiter().GetResult();
             Console.WriteLine($"{checks} checks passed");
@@ -86,10 +93,10 @@ static partial class Program
         var years=PeriodGroup.Create(timeline,false);
         var months=PeriodGroup.Create(timeline,true);
         Check(years.Select(g=>g.Period.Year).SequenceEqual([2025,2024,2023,0]),"local original year, authored date and undated group");
-        Check(months.Select(g=>g.Period.Label).SequenceEqual(["Januar 2025","Dezember 2024","Dezember 2023","Ohne Datum"]),"German months stay separate across years");
-        Check(months[1].Items.Length==2 && months[1].Items[0].Parts.Length==4 && months[1].Items[0].DateLabel=="31.12.2024","Live Photo and edits stay at local time of original");
+        Check(months.Select(g=>g.Period.Label).SequenceEqual(UiText.English ? new[]{"January 2025","December 2024","December 2023","No date"} : new[]{"Januar 2025","Dezember 2024","Dezember 2023","Ohne Datum"}),"localized months stay separate across years");
+        Check(months[1].Items.Length==2 && months[1].Items[0].Parts.Length==4 && months[1].Items[0].DateLabel==(UiText.English ? "Dec 31, 2024" : "31.12.2024"),"Live Photo and edits stay at local time of original");
         Check(months.All(g=>g.Items.All(g.Period.Contains)) && months.Sum(g=>g.Items.Length)==timeline.Count,"calendar includes every group once");
-        Check(months[2].Cover.CalendarInfo.StartsWith("Aufnahmedatum") && months[1].Cover.CalendarInfo.StartsWith("Dateidatum"),"date source is explicit in the inspector");
+        Check(months[2].Cover.CalendarInfo.StartsWith(UiText.English ? "Date taken" : "Aufnahmedatum") && months[1].Cover.CalendarInfo.StartsWith(UiText.English ? "File date" : "Dateidatum"),"date source is explicit in the inspector");
         months[1].Items[0].Selected=false;
         Check(months[1].Selected==null && years[1].Selected==null,"mixed selection shared between views");
         years[1].Selected=false;
@@ -232,7 +239,7 @@ static partial class Program
             var canvas=new RenderTargetBitmap((int)view.ActualWidth,(int)view.ActualHeight,96,96,PixelFormats.Pbgra32);
             canvas.Render(view);
             var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(canvas));
-            using var png=File.Create(Path.Combine(".build",name+".png"));encoder.Save(png);
+            using var png=File.Create(Path.Combine(".build",name+(UiText.English ? "-en" : "")+".png"));encoder.Save(png);
             Console.WriteLine(name+" "+canvas.PixelWidth+"x"+canvas.PixelHeight);
         }
         w.Loaded+=async (_,_)=>{
@@ -245,6 +252,8 @@ static partial class Program
                     await CheckLocalReceiver(w,Control<SendView>("Send"),cliAlias);
                     return;
                 }
+                Check(Control<Button>("LibraryTab").Content.ToString()==(UiText.English ? "Library" : "Mediathek"),"translated library navigation");
+                Check(Control<TextBlock>("HeroTitle").Text==(UiText.English ? "Connect your iPhone" : "iPhone verbinden"),"translated home page");
                 Save("home");
                 var coffee=Control<Button>("CoffeeButton");
                 Check(coffee.IsVisible && coffee.IsEnabled && launches.Count==0,"support link is visible and opt-in");
@@ -296,10 +305,10 @@ static partial class Program
                 Click(PeriodButton("2026"));await Task.Delay(150);
                 Check(Control<RadioButton>("MonthsView").IsChecked==true && list.Items.Count==4 && Control<TextBlock>("PeriodTitle").Text=="2026","year opens only its months");
                 Save("months");
-                Click(PeriodButton("Dezember 2026"));await Task.Delay(200);
-                Check(list.Items.Count==2 && Control<RadioButton>("GridView").IsChecked==true && Control<TextBlock>("HiddenCount").Text.Contains("3 ausgeblendet"),"month opens grid with hidden selection disclosed");
+                Click(PeriodButton(UiText.English ? "December 2026" : "Dezember 2026"));await Task.Delay(200);
+                Check(list.Items.Count==2 && Control<RadioButton>("GridView").IsChecked==true && Control<TextBlock>("HiddenCount").Text.Contains(UiText.English ? "3 hidden" : "3 ausgeblendet"),"month opens grid with hidden selection disclosed");
                 Click(Control<Button>("PickVisible"));
-                Check(Control<TextBlock>("Picked").Text.StartsWith("2 von 6") && !Control<TextBlock>("HiddenCount").IsVisible,"select only visible in calendar");
+                Check(Control<TextBlock>("Picked").Text.StartsWith(UiText.English ? "2 of 6" : "2 von 6") && !Control<TextBlock>("HiddenCount").IsVisible,"select only visible in calendar");
                 var tile=Children<Button>(gallery).Single(b=>b.DataContext is Asset {Title:"IMG_0005.png"});
                 Click(tile);
                 Check(((Asset)list.SelectedItem).Title=="IMG_0005.png" && ((Asset)list.SelectedItem).IsCurrent,"inspect grid thumbnail independently of transfer selection");
@@ -311,13 +320,23 @@ static partial class Program
                 Save("grid");
                 Control<WrapPanel>("Filters").Children.OfType<RadioButton>().Single(b=>b.Content.ToString()=="Live Photos").IsChecked=true;
                 Mode("Months");
-                Check(list.Items.Count==1 && PeriodButton("Dezember 2026")!=null,"type filter survives mode switch");
+                Check(list.Items.Count==1 && PeriodButton(UiText.English ? "December 2026" : "Dezember 2026")!=null,"type filter survives mode switch");
                 query.Text="no-match";w.UpdateLayout();
                 Check(Control<StackPanel>("EmptyLibrary").IsVisible && !gallery.IsVisible,"empty filter state");
                 Click(Control<Button>("EmptyAction"));await Task.Delay(150);
                 Check(list.Items.Count==6 && gallery.IsVisible,"reset all filters from empty state");
                 Save("months-all");
                 w.ShowPage(4);await Task.Delay(100);Save("settings");
+                var choice=Control<RadioButton>(UiText.English ? "LanguageGerman" : "LanguageEnglish");
+                Control<RadioButton>("LanguageSystem").IsChecked=true;
+                choice.IsChecked=true;
+                var fixture=Path.Combine(AppContext.BaseDirectory,"fixture-prefs.json");
+                var prefs=JsonSerializer.Deserialize<Preferences>(File.ReadAllText(fixture))!;
+                Check(prefs.UiLanguage==(UiText.English ? "de" : "en") && Control<TextBlock>("LanguageNotice").IsVisible,
+                      "language preference is saved with restart hint");
+                Control<RadioButton>("LanguageSystem").IsChecked=true;
+                Check(JsonSerializer.Deserialize<Preferences>(File.ReadAllText(fixture))!.UiLanguage==null,
+                      "system language setting can be restored");
                 w.ShowPage(0);await Task.Delay(120);Save("filled");
                 w.ShowPage(2);await Task.Delay(60);Save("send");
                 var send=Control<SendView>("Send");
@@ -326,11 +345,11 @@ static partial class Program
                 w.ShowPage(0);await Task.Delay(180);Save("small");
                 w.ShowPage(1);Mode("Grid");await Task.Delay(130);Save("small-grid");
                 Mode("Months");await Task.Delay(120);Save("small-months");
-                Click(PeriodButton("Dezember 2026"));Mode("List");await Task.Delay(150);Save("small-list");
+                Click(PeriodButton(UiText.English ? "December 2026" : "Dezember 2026"));Mode("List");await Task.Delay(150);Save("small-list");
                 w.MinWidth=870;w.MinHeight=520;w.Width=870;w.Height=520;await Task.Delay(130);Save("compact");
                 var nav=Control<DockPanel>("Navigation");
                 var settings=Control<Button>("SettingsTab");
-                var folder=Children<Button>(nav).Single(b=>b.Content as string=="Ordner öffnen");
+                var folder=Children<Button>(nav).Single(b=>b.Content as string==(UiText.English ? "Open folder" : "Ordner öffnen"));
                 double Y(Button b)=>b.TranslatePoint(new Point(),nav).Y;
                 bool Clickable(Button button)
                 {
@@ -353,10 +372,10 @@ static partial class Program
                 Check(Children<Button>(gallery).Any(b=>b.DataContext is PeriodGroup {Cover.Thumbnail:null}),"calendar still works without a thumbnail");
                 await w.Scan(()=>new FakeSource{Contents=[P("no-date.png"),P("dated.mov") with {Modified=DateTime.UtcNow}]});
                 w.ShowPage(1);await Task.Delay(130);
-                Click(PeriodButton("Ohne Datum"));w.UpdateLayout();
+                Click(PeriodButton(UiText.English ? "No date" : "Ohne Datum"));w.UpdateLayout();
                 Check(Control<RadioButton>("GridView").IsChecked==true && list.Items.Count==1 && ((Asset)list.Items[0]).Title=="no-date.png","open undated media without inventing a year");
                 Mode("Months");
-                Check(list.Items.Count==2 && PeriodButton("Ohne Datum")!=null,"monthly overview can return from undated media");
+                Check(list.Items.Count==2 && PeriodButton(UiText.English ? "No date" : "Ohne Datum")!=null,"monthly overview can return from undated media");
                 Click(Control<Button>("PickNone"));
                 Check(!Control<Button>("LibraryImport").IsEnabled && list.Items.Cast<Asset>().All(a=>!a.Selected),"no selection disables import in calendar view");
                 Console.WriteLine($"{checks} UI checks passed");

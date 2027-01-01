@@ -34,7 +34,7 @@ public static partial class LocalSend
         return X509CertificateLoader.LoadPkcs12(cert.Export(X509ContentType.Pfx),null,X509KeyStorageFlags.UserKeySet);
     }
 
-    public sealed class PinRequiredException() : IOException("LocalSend benötigt die richtige PIN.");
+    public sealed class PinRequiredException() : IOException(UiText.RequirePin);
 
     internal static bool IsLocalAddress(string address)=>
         IPAddress.TryParse(address,out var ip) && ip.ToString()==address && PrivateV4(ip);
@@ -48,7 +48,7 @@ public static partial class LocalSend
 
     static HttpClient Client(string address, Func<string,bool> allow)
     {
-        if(!IsLocalAddress(address)) throw new ArgumentException("Bitte die lokale IPv4-Adresse aus LocalSend eingeben, z. B. 192.168.1.23.");
+        if(!IsLocalAddress(address)) throw new ArgumentException(UiText.EnterAddress);
         var h=new HttpClientHandler
         {
             UseProxy=false, AllowAutoRedirect=false, UseCookies=false,
@@ -75,10 +75,10 @@ public static partial class LocalSend
         string? name=root.GetProperty("alias").GetString();
         if(pin==null || pin==Identity || string.IsNullOrWhiteSpace(name) || name.Length>120 ||
            name.Any(c=>char.IsControl(c) || char.GetUnicodeCategory(c)==System.Globalization.UnicodeCategory.Format))
-            throw new IOException("Ungültige Geräteinfo. Bitte LocalSend öffnen und Adresse prüfen.");
+            throw new IOException(UiText.InvalidPeer);
         if(root.TryGetProperty("fingerprint",out var fp) && fp.GetString() is string remote &&
             remote.Replace(":","").Length==64 && !remote.Replace(":","").Equals(pin,StringComparison.OrdinalIgnoreCase))
-            throw new IOException("Die Gerätekennung passt nicht zum Zertifikat.");
+            throw new IOException(UiText.CertificateMismatch);
         return new(address.Trim(),name,pin);
     }
     static string Mime(string name) => Path.GetExtension(name).ToLowerInvariant() switch
@@ -102,26 +102,26 @@ public static partial class LocalSend
 
     public static async Task<int> SendCore(HttpClient http,string[] paths,string pin,Action<Update> progress,CancellationToken token)
     {
-        if(paths.Length==0) throw new InvalidOperationException("Bitte Dateien auswählen.");
+        if(paths.Length==0) throw new InvalidOperationException(UiText.SelectSome);
         var list=paths.Select(p=>new FileInfo(p)).ToArray();
-        if(list.Any(f=>!f.Exists||f.Length==0)) throw new IOException("Eine Datei fehlt oder ist leer.");
+        if(list.Any(f=>!f.Exists||f.Length==0)) throw new IOException(UiText.EmptyFile);
         if(list.Select(f=>f.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count()!=list.Length)
-            throw new IOException("Mehrere Dateien heißen gleich. Bitte diese Ordner getrennt senden.");
+            throw new IOException(UiText.SameName);
         var index=list.ToDictionary(_=>Guid.NewGuid().ToString("N"));
         var offer=index.ToDictionary(item=>item.Key,item=>new{id=item.Key,fileName=item.Value.Name,size=item.Value.Length,
             fileType=Mime(item.Value.Name),metadata=new{modified=item.Value.LastWriteTimeUtc}});
         long total=list.Sum(f=>f.Length),done=0;
         int sent=0;
-        progress(new("Auf dem iPhone annehmen …",0,total,0,list.Length));
+        progress(new(UiText.AcceptTransfer,0,total,0,list.Length));
         var suffix=string.IsNullOrWhiteSpace(pin)?"":"?pin="+Uri.EscapeDataString(pin);
         using var timeout=CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(TimeSpan.FromMinutes(3));
         using var prep=await http.PostAsJsonAsync("prepare-upload"+suffix,new{info=Info(),files=offer},timeout.Token);
         if(prep.StatusCode==HttpStatusCode.Unauthorized) throw new PinRequiredException();
-        if(prep.StatusCode==HttpStatusCode.NoContent) throw new IOException("Das Ziel hat keine Dateien angefordert.");
+        if(prep.StatusCode==HttpStatusCode.NoContent) throw new IOException(UiText.NoFilesRequested);
         if(!prep.IsSuccessStatusCode) throw new IOException((int)prep.StatusCode switch {
-            403=>"Empfang abgelehnt.",409=>"LocalSend ist bereits beschäftigt.",
-            _=>$"LocalSend antwortet mit Fehler {(int)prep.StatusCode}."});
+            403=>UiText.Declined,409=>UiText.BusyPeer,
+            _=>(UiText.English ? $"LocalSend returned error {(int)prep.StatusCode}." : $"LocalSend antwortet mit Fehler {(int)prep.StatusCode}.")});
         using var data=JsonDocument.Parse(await prep.Content.ReadAsByteArrayAsync(timeout.Token));
         string session=Uri.EscapeDataString(data.RootElement.GetProperty("sessionId").GetString()!);
         var approved=data.RootElement.GetProperty("files");
@@ -133,8 +133,8 @@ public static partial class LocalSend
                 if(!approved.TryGetProperty(id,out var auth) || auth.ValueKind!=JsonValueKind.String) continue;
                 string url=$"upload?sessionId={session}&fileId={id}&token={Uri.EscapeDataString(auth.GetString()!)}";
                 using var input=f.OpenRead();
-                if(input.Length!=f.Length) throw new IOException("Die Datei wurde geändert: "+f.Name);
-                using var content=new ProgressFile(input,n=>progress(new("Senden · "+f.Name,done+n,total,sent,list.Length)));
+                if(input.Length!=f.Length) throw new IOException(UiText.FileChanged+f.Name);
+                using var content=new ProgressFile(input,n=>progress(new(UiText.Sending+f.Name,done+n,total,sent,list.Length)));
                 content.Headers.ContentType=new MediaTypeHeaderValue("application/octet-stream");
                 using var response=await http.PostAsync(url,content,token);
                 response.EnsureSuccessStatusCode();

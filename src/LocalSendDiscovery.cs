@@ -18,7 +18,7 @@ public static partial class LocalSend
         cancel.ThrowIfCancellationRequested();
         var local=NetworkInterface.GetAllNetworkInterfaces().Where(n=>n.OperationalStatus==OperationalStatus.Up)
             .SelectMany(n=>n.GetIPProperties().UnicastAddresses).Select(a=>a.Address).Where(PrivateV4).Distinct().ToList();
-        if(local.Count==0) throw new IOException("Keine lokale IPv4-Verbindung. Verbinde den PC mit dem Netzwerk des iPhones.");
+        if(local.Count==0) throw new IOException(UiText.NoLocalConnection);
         var candidates=new ConcurrentDictionary<string,byte>();
         using(var udp=new UdpClient(AddressFamily.InterNetwork))
         using(var listener=StartRegistration())

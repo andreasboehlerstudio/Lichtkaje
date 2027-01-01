@@ -35,7 +35,7 @@ public sealed class Transfer(ISource source,Action<Update> progress,Cancellation
     static string SafePath(string root,string relative)
     {
         if(string.IsNullOrWhiteSpace(relative) || Path.IsPathRooted(relative))
-            throw new IOException("Unzulässiger Dateipfad.");
+            throw new IOException(UiText.BadPath);
         string path=root;
         foreach(string item in relative.Split('\\','/'))
         {
@@ -43,12 +43,12 @@ public sealed class Transfer(ISource source,Action<Update> progress,Cancellation
                item.EndsWith(' ') || item.EndsWith('.') || item.Equals(".lichtkaje",StringComparison.OrdinalIgnoreCase) ||
                item.Equals(".vela",StringComparison.OrdinalIgnoreCase) ||
                System.Text.RegularExpressions.Regex.IsMatch(item,@"^(CON|PRN|NUL|AUX|COM[1-9]|LPT[1-9])(\..*)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
-                throw new IOException($"Ungültiger Windows-Name: {item}");
+                throw new IOException((UiText.English ? $"Invalid Windows name: {item}" : $"Ungültiger Windows-Name: {item}"));
             path=Path.Combine(path,item);
             if((Directory.Exists(path)||File.Exists(path)) && File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint))
-                throw new IOException("Verknüpfungen im Zielpfad sind nicht zugelassen.");
+                throw new IOException(UiText.LinkedPath);
         }
-        if(!ContainsPath(root,path)) throw new IOException("Pfad liegt außerhalb des Archivs.");
+        if(!ContainsPath(root,path)) throw new IOException(UiText.OutsideArchive);
         return path;
     }
 
@@ -61,7 +61,7 @@ public sealed class Transfer(ISource source,Action<Update> progress,Cancellation
     {
         long available=Free(root);
         if(available>=0 && available-Reserve<bytes)
-            throw new IOException($"Zu wenig Platz am Ziel. Frei sind {Fmt.Size(available)}. Benötigt werden {Fmt.Size(bytes)} und 1 GB Reserve.");
+            throw new IOException((UiText.English ? $"Not enough free space. Available: {Fmt.Size(available)}. Required: {Fmt.Size(bytes)} plus 1 GB in reserve." : $"Zu wenig Platz am Ziel. Frei sind {Fmt.Size(available)}. Benötigt werden {Fmt.Size(bytes)} und 1 GB Reserve."));
     }
     void Report(string status,bool force=false)
     {
@@ -78,14 +78,14 @@ public sealed class Transfer(ISource source,Action<Update> progress,Cancellation
             int len=input.Read(buffer,0,buffer.Length);
             if(len==0) break;
             amount+=len;
-            if(part.Size>0 && amount>part.Size) throw new IOException("Die Größe der Quelldatei hat sich geändert: "+part.Name);
+            if(part.Size>0 && amount>part.Size) throw new IOException(UiText.SourceSizeChanged+part.Name);
             output?.Write(buffer,0,len);
             hash.AppendData(buffer,0,len);
             if(tick) done+=len;
-            Report((output is null ? "Prüfen · " : "Kopieren · ")+part.Name);
+            Report((output is null ? UiText.Verifying : UiText.Copying)+part.Name);
         }
         if(amount<=0 || (part.Size>0 && amount!=part.Size))
-            throw new IOException($"Unvollständige Datei {part.Name}. Über USB wurden {Fmt.Size(amount)} von {Fmt.Size(part.Size)} gelesen.");
+            throw new IOException((UiText.English ? $"Incomplete file {part.Name}. Read {Fmt.Size(amount)} of {Fmt.Size(part.Size)} over USB." : $"Unvollständige Datei {part.Name}. Über USB wurden {Fmt.Size(amount)} von {Fmt.Size(part.Size)} gelesen."));
         return Convert.ToHexString(hash.GetHashAndReset());
     }
     static void Log(string file,object row)
@@ -97,20 +97,20 @@ public sealed class Transfer(ISource source,Action<Update> progress,Cancellation
 
     public Receipt Copy(IReadOnlyCollection<Asset> groups,string folder)
     {
-        if(groups.Count==0) throw new InvalidOperationException("Bitte zuerst Medien auswählen.");
+        if(groups.Count==0) throw new InvalidOperationException(UiText.PickMedia);
         var root=Path.GetFullPath(folder);
         if(source is FolderSource fs && (ContainsPath(fs.Root,root)||ContainsPath(root,fs.Root)))
-            throw new IOException("Quelle und Ziel müssen getrennte Ordner sein.");
+            throw new IOException(UiText.SeparateFolders);
         var parts=groups.SelectMany(g=>g.Parts).ToArray();
         files=parts.Length;
         total=parts.Sum(p=>p.Size);
         var targets=parts.Select(p=>SafePath(root,p.Relative)).ToArray();
-        if(targets.Distinct(StringComparer.OrdinalIgnoreCase).Count()!=targets.Length) throw new IOException("Die Auswahl enthält doppelte Zielnamen.");
+        if(targets.Distinct(StringComparer.OrdinalIgnoreCase).Count()!=targets.Length) throw new IOException(UiText.DuplicateTargets);
         CheckSpace(root,parts.Where((part,i)=>!File.Exists(targets[i])).Sum(p=>p.Size));
         // Reuse an existing archive's version tree so a resumed import still detects earlier copies.
         var versions=Directory.Exists(Path.Combine(root,"Vela-Versionen")) ? "Vela-Versionen" : "Lichtkaje-Versionen";
         var meta=Path.Combine(root,".lichtkaje");
-        if(Directory.Exists(meta)&&File.GetAttributes(meta).HasFlag(FileAttributes.ReparsePoint)) throw new IOException("Ungültiges Protokollverzeichnis.");
+        if(Directory.Exists(meta)&&File.GetAttributes(meta).HasFlag(FileAttributes.ReparsePoint)) throw new IOException(UiText.InvalidJournal);
         Directory.CreateDirectory(meta);
         var journal=Path.Combine(meta,$"{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}.jsonl");
         var result=new Receipt(root,[],journal);
@@ -138,7 +138,7 @@ public sealed class Transfer(ISource source,Action<Update> progress,Cancellation
                     matches.Add(part,original);
                 }
                 if(!conflict) break;
-                if(version>=9999) throw new IOException("Zu viele gleichnamige Fassungen im Archiv.");
+                if(version>=9999) throw new IOException(UiText.TooManyVersions);
             }
             foreach(var part in group.Parts)
             {
@@ -161,7 +161,7 @@ public sealed class Transfer(ISource source,Action<Update> progress,Cancellation
                             output.Flush(true);
                         }
                         using(var saved=File.OpenRead(staging))
-                            if(Digest(saved,part,null,false)!=hash) throw new IOException("Prüfsumme weicht ab: "+part.Name);
+                            if(Digest(saved,part,null,false)!=hash) throw new IOException(UiText.ChecksumMismatch+part.Name);
                         cancel.ThrowIfCancellationRequested();
                         if(part.Modified is { Year: > 1980 } date) File.SetLastWriteTimeUtc(staging,date.ToUniversalTime());
                         File.Move(staging,path,false);
@@ -172,7 +172,7 @@ public sealed class Transfer(ISource source,Action<Update> progress,Cancellation
                 Log(journal,verified);
                 result.Items.Add(verified);
                 count++;
-                Report("Geprüft · "+part.Name,count==files);
+                Report(UiText.Verified+part.Name,count==files);
             }
         }
         Log(journal,new{state="verified",files=count,at=DateTime.UtcNow});
@@ -182,20 +182,20 @@ public sealed class Transfer(ISource source,Action<Update> progress,Cancellation
     // Only reachable after explicit, separate user confirmation of this exact receipt.
     public void RemoveVerified(Receipt receipt)
     {
-        if(!source.SupportsDelete || !receipt.CanRemove) throw new IOException("Nicht alle Originale und Bearbeitungen sind eindeutig zugeordnet.");
+        if(!source.SupportsDelete || !receipt.CanRemove) throw new IOException(UiText.AmbiguousFiles);
         files=receipt.Items.Count;
         total=receipt.Size;
-        Report("Dateigruppen auf dem Gerät erneut vergleichen …",true);
+        Report(UiText.Recheck,true);
         source.VerifySelection(receipt.Items.Select(i=>i.Source).ToArray(),cancel);
         // First check the entire receipt, including both ends. Nothing is deleted on an initial mismatch.
         foreach(var v in receipt.Items)
         {
             cancel.ThrowIfCancellationRequested();
-            if(!ContainsPath(receipt.Root,v.Target)) throw new IOException("Ziel ungültig.");
+            if(!ContainsPath(receipt.Root,v.Target)) throw new IOException(UiText.InvalidTarget);
             using var disk=File.OpenRead(v.Target);
             using var usb=source.Open(v.Source);
             if(Digest(disk,v.Source,null,false)!=v.Sha256 || Digest(usb,v.Source,null,true)!=v.Sha256)
-                throw new IOException($"Abweichung bei {v.Source.Name}. Die Quelle bleibt erhalten.");
+                throw new IOException((UiText.English ? $"Mismatch for {v.Source.Name}. The source will be kept." : $"Abweichung bei {v.Source.Name}. Die Quelle bleibt erhalten."));
         }
         count=0;
         foreach(var group in receipt.Items.GroupBy(v=>Path.Combine(v.Source.Folder,v.Source.BaseName),StringComparer.OrdinalIgnoreCase))
@@ -208,12 +208,12 @@ public sealed class Transfer(ISource source,Action<Update> progress,Cancellation
                 {
                     var held=File.OpenRead(v.Target);
                     locks.Add(held);
-                    if(Digest(held,v.Source,null,false)!=v.Sha256) throw new IOException("Archiv wurde nachträglich verändert. Löschen gestoppt.");
+                    if(Digest(held,v.Source,null,false)!=v.Sha256) throw new IOException(UiText.ModifiedArchive);
                 }
                 foreach(var v in group.OrderByDescending(x=>x.Source.Recipe || x.Source.Render).ThenByDescending(x=>x.Source.IsMovie))
                 {
                     cancel.ThrowIfCancellationRequested();
-                    Report("Entfernen · "+v.Source.Name,true);
+                    Report(UiText.Removing+v.Source.Name,true);
                     Log(receipt.Journal,new{requested=v.Source.Location,at=DateTime.UtcNow});
                     source.Delete(v.Source);
                     count++;

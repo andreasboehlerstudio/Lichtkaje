@@ -7,15 +7,15 @@ namespace Lichtkaje;
 
 public static class Fmt
 {
-    static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-DE");
-    public static string Number(int n) => n.ToString("N0", De);
+    static CultureInfo DisplayCulture => UiText.Culture;
+    public static string Number(int n) => n.ToString("N0", DisplayCulture);
     public static string Size(long bytes)
     {
-        if (bytes <= 0) return bytes == 0 ? "0 B" : "unbekannt";
+        if (bytes <= 0) return bytes == 0 ? "0 B" : UiText.Unknown;
         int i = 0;
         double n = bytes;
         while (n >= 1000 && i < 4) { n /= 1000; i++; }
-        return n.ToString(i == 0 ? "0" : "0.#", De) + " " + new[] { "B", "KB", "MB", "GB", "TB" }[i];
+        return n.ToString(i == 0 ? "0" : "0.#", DisplayCulture) + " " + new[] { "B", "KB", "MB", "GB", "TB" }[i];
     }
 }
 
@@ -35,7 +35,7 @@ public sealed record Part(string Location, string Folder, string Name, long Size
     public bool IsMedia => IsImage || IsMovie || Recipe || IsCompanion || Ext is ".m4a" or ".wav" or ".mp3" or ".thm" or ".dop" or ".mpo" or ".lrv" or ".aae2" or ".insp" or ".insv";
     public bool Render => !IsCompanion && (IsImage || IsMovie) && Regex.IsMatch(Stem, @"^(?:IMG|DSC|VID)_E\d|_edited$", RegexOptions.IgnoreCase);
     public string BaseName => Regex.Replace(Regex.Replace(Stem, @"\.adjustment.*$|_edited$", "", RegexOptions.IgnoreCase), @"^((?:IMG|DSC|VID)_)E(?=\d)", "$1", RegexOptions.IgnoreCase);
-    public string Role => Recipe ? "Bearbeitungsdaten" : IsCompanion ? "Begleitdatei" : Render ? "Bearbeitete Fassung" : IsMovie ? "Film" : IsImage ? "Bild" : "Begleitdatei";
+    public string Role => Recipe ? UiText.EditData : IsCompanion ? UiText.Sidecar : Render ? UiText.RenderedEdit : IsMovie ? UiText.Movie : IsImage ? UiText.Image : UiText.Sidecar;
     public string Display => $"{Name}   ·   {Fmt.Size(Size)}";
     public string Relative => Path.Combine(Folder, Name);
 }
@@ -44,30 +44,36 @@ public sealed class Asset : INotifyPropertyChanged
 {
     public Part[] Parts { get; }
     public string Title { get; }
-    public string Kind { get; }
+    public enum MediaKind { Photo, Live, Video, Other }
+    public MediaKind Type { get; }
+    public string Kind => Type switch
+    {
+        MediaKind.Photo => UiText.Photo, MediaKind.Live => "Live Photo",
+        MediaKind.Video => "Video", _ => UiText.Other
+    };
     public string Folder => Parts[0].Folder;
-    public string Details => string.Join("  ·  ", new[]{Kind, HasRender ? "Bearbeitet" : HasRecipe ? "Änderungsdaten" : null, Fmt.Size(Size)}.Where(s=>s!=null));
+    public string Details => string.Join("  ·  ", new[]{Kind, HasRender ? UiText.Edited : HasRecipe ? UiText.Adjustments : null, Fmt.Size(Size)}.Where(s=>s!=null));
     public long Size { get; }
     public DateTime? Date { get; }
     public DateTime? LocalDate => Date?.ToLocalTime();
-    public string DateLabel => LocalDate?.ToString("dd.MM.yyyy") ?? "Ohne Datum";
+    public string DateLabel => LocalDate?.ToString(UiText.DateFormat) ?? UiText.Undated;
     public string CalendarInfo { get; }
     public bool HasRecipe { get; }
     public bool HasRender { get; }
     public bool HasOriginal { get; }
     public bool MissingRender => !HasRender && (HasRecipe || Parts.Any(p=>p.Render));
     public bool IsComparison => Parts.Any(p=>p.IsSourceImage) && Parts.Any(p=>p.IsImage && p.Render);
-    public bool IsVisibleRender(Part p) => p.Render && (Kind=="Video" ? p.IsMovie : Kind=="Foto" ? p.IsImage : p.IsImage || p.IsMovie);
+    public bool IsVisibleRender(Part p) => p.Render && (Type==MediaKind.Video ? p.IsMovie : Type==MediaKind.Photo ? p.IsImage : p.IsImage || p.IsMovie);
     public bool CanRemove => HasOriginal && !MissingRender && Parts.All(p => p.Size > 0) &&
         Parts.Where(p=>p.Render).All(r=>Parts.Any(p=>p.IsSourceImage && r.IsImage || p.IsSourceMovie && r.IsMovie));
-    public string EditNote => MissingRender ? "Bearbeitungsdaten ohne passende sichtbare Fassung. Original auf dem iPhone behalten." :
-        HasRender && HasOriginal ? "Original und sichtbare Bearbeitung vorhanden." :
-        HasRender ? "Bearbeitete Fassung erkannt. Das Original fehlt." :
-        HasRecipe ? "Bearbeitungsdaten gefunden, aber keine sichtbare Fassung. Original auf dem iPhone behalten." :
-        "Keine separate Bearbeitung in dieser Quelle erkennbar.";
+    public string EditNote => MissingRender ? UiText.NoEditImage :
+        HasRender && HasOriginal ? UiText.BothVersions :
+        HasRender ? UiText.EditOnly :
+        HasRecipe ? UiText.OnlyAdjustments :
+        UiText.NoSeparateEdit;
     public Part Preview => Parts.FirstOrDefault(p=>p.IsImage && IsVisibleRender(p)) ?? Parts.FirstOrDefault(p=>p.IsSourceImage)
         ?? Parts.FirstOrDefault(p=>p.IsMovie && IsVisibleRender(p)) ?? Parts.FirstOrDefault(p=>p.IsSourceMovie) ?? Parts[0];
-    public string Glyph => Kind switch { "Video"=>"\uE714", "Live Photo"=>"\uE7C8", "Foto"=>"\uEB9F", _=>"\uE8A5" };
+    public string Glyph => Type switch { MediaKind.Video=>"\uE714", MediaKind.Live=>"\uE7C8", MediaKind.Photo=>"\uEB9F", _=>"\uE8A5" };
     public event PropertyChangedEventHandler? PropertyChanged;
     bool current;
     public bool IsCurrent { get=>current; set { if(current==value)return;current=value;PropertyChanged?.Invoke(this,new(nameof(IsCurrent))); } }
@@ -85,15 +91,15 @@ public sealed class Asset : INotifyPropertyChanged
         // Parts are sorted with the original still first, then its movie, then edits.
         var authored=Parts.Where(p=>p.IsSourceImage || p.IsSourceMovie).Select(p=>p.Authored).FirstOrDefault(d=>d.HasValue);
         Date=authored ?? Parts.Select(p=>p.Modified).FirstOrDefault(d=>d.HasValue);
-        CalendarInfo=Date==null ? "Ohne Datum" : (authored!=null ? "Aufnahmedatum" : "Dateidatum")+"  ·  "+DateLabel;
+        CalendarInfo=Date==null ? UiText.Undated : (authored!=null ? UiText.DateTaken : UiText.FileDate)+"  ·  "+DateLabel;
         // Apple can store two JPG poster images in Adjustments for an edited movie.
         // Only a still and a matching MOV from the original directory form a Live Photo.
         bool image=Parts.Any(p=>p.IsSourceImage);
         bool movie=Parts.Any(p=>p.IsSourceMovie);
         bool live=Parts.Any(p=>p.IsSourceMovie && p.Ext==".mov" &&
             Parts.Any(f=>f.IsSourceImage && f.Stem.Equals(p.Stem,StringComparison.OrdinalIgnoreCase)));
-        Kind=live ? "Live Photo" : image ? "Foto" : movie ? "Video"
-            : Parts.Any(p=>p.Render&&p.IsMovie) ? "Video" : Parts.Any(p=>p.Render&&p.IsImage) ? "Foto" : "Weitere";
+        Type=live ? MediaKind.Live : image ? MediaKind.Photo : movie ? MediaKind.Video
+            : Parts.Any(p=>p.Render&&p.IsMovie) ? MediaKind.Video : Parts.Any(p=>p.Render&&p.IsImage) ? MediaKind.Photo : MediaKind.Other;
         // A rendered movie alone cannot stand in for the edited still of a Live Photo.
         HasRender=live ? Parts.Any(p=>p.Render && p.IsImage) : Parts.Any(IsVisibleRender);
     }
@@ -115,15 +121,15 @@ public interface ISource : IDisposable
         var selected=groups.ToDictionary(g=>Path.Combine(g.Folder,g.Parts[0].BaseName),StringComparer.OrdinalIgnoreCase);
         var snapshot=Scan(cancel,_=>{}).Where(p=>selected.ContainsKey(Path.Combine(p.Folder,p.BaseName))).ToArray();
         if(snapshot.Length!=parts.Count || !snapshot.ToHashSet().SetEquals(parts))
-            throw new IOException("Die Auswahl hat sich seit dem Einlesen geändert. Erneut einlesen, bevor etwas entfernt wird.");
+            throw new IOException(UiText.SelectionChanged);
     }
-    void Delete(Part part) => throw new NotSupportedException("Diese Quelle ist schreibgeschützt.");
+    void Delete(Part part) => throw new NotSupportedException(UiText.ReadOnly);
 }
 
 public sealed class FolderSource(string root) : ISource
 {
     public string Root { get; }=Path.GetFullPath(root);
-    public string Label => Path.GetFileName(Path.TrimEndingDirectorySeparator(Root)) + "  ·  PC-Ordner";
+    public string Label => Path.GetFileName(Path.TrimEndingDirectorySeparator(Root)) + UiText.PcFolder;
     public IEnumerable<Part> Scan(CancellationToken cancel, Action<string> status)
     {
         var next = new Stack<DirectoryInfo>();

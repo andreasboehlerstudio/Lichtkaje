@@ -66,7 +66,7 @@
      </Grid>
     </Button>
     <CheckBox Margin="13" HorizontalAlignment="Left" VerticalAlignment="Top" IsChecked="{Binding Selected,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"
-              Click="ToggleSelection" ToolTip="Alle Treffer dieses Zeitraums an- oder abwählen" AutomationProperties.Name="{Binding Period.Label}"/>
+              Click="ToggleSelection" ToolTip="{x:Static local:UiText.TogglePeriod}" AutomationProperties.Name="{Binding Period.Label}"/>
    </Grid>
   </DataTemplate>
   <DataTemplate x:Key="PhotoCard" DataType="{x:Type local:Asset}">
@@ -91,7 +91,7 @@
      </Grid>
     </Button>
     <CheckBox Margin="10" VerticalAlignment="Top" HorizontalAlignment="Left" IsChecked="{Binding Selected,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"
-              Click="ToggleSelection" AutomationProperties.Name="{Binding Title}" ToolTip="Für die Übertragung auswählen"/>
+              Click="ToggleSelection" AutomationProperties.Name="{Binding Title}" ToolTip="{x:Static local:UiText.PickForTransfer}"/>
    </Grid>
   </DataTemplate>
  </Window.Resources>
@@ -100,9 +100,9 @@
   <Border BorderThickness="0,0,0,1" BorderBrush="#2D2D35" Background="#111116">
    <DockPanel>
     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
-      <Button Style="{StaticResource Chrome}" Content="&#xE921;" Click="Minimize" ToolTip="Minimieren"/>
-      <Button Style="{StaticResource Chrome}" Content="&#xE922;" Click="Maximize" ToolTip="Maximieren oder wiederherstellen"/>
-      <Button Style="{StaticResource Chrome}" Content="&#xE8BB;" Click="Quit" ToolTip="Schließen"/>
+      <Button Style="{StaticResource Chrome}" Content="&#xE921;" Click="Minimize" ToolTip="{x:Static local:UiText.Minimize}"/>
+      <Button Style="{StaticResource Chrome}" Content="&#xE922;" Click="Maximize" ToolTip="{x:Static local:UiText.Maximize}"/>
+      <Button Style="{StaticResource Chrome}" Content="&#xE8BB;" Click="Quit" ToolTip="{x:Static local:UiText.Close}"/>
     </StackPanel>
     <StackPanel Orientation="Horizontal" Margin="20,0">
      <Image Source="Assets/Lichtkaje.png" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality"/>
@@ -119,11 +119,11 @@
     <DockPanel Margin="12,26,12,16" x:Name="Navigation">
      <StackPanel DockPanel.Dock="Bottom">
       <Separator Background="{StaticResource Line}" Margin="5,12"/>
-      <Button x:Name="SettingsTab" Style="{StaticResource Nav}" Tag="&#xE713;" Content="Einstellungen" Click="PageClick"/>
+      <Button x:Name="SettingsTab" Style="{StaticResource Nav}" Tag="&#xE713;" Content="{x:Static local:UiText.Settings}" Click="PageClick"/>
       <Button x:Name="CoffeeButton" Click="BuyCoffee" Margin="0,6,0,0" Padding="12,0" MinHeight="36"
               Background="#26211B" BorderBrush="#483A26" Foreground="#FFE49E" HorizontalContentAlignment="Left"
-              ToolTip="Andreas Böhler über GitHub Sponsors unterstützen"
-              AutomationProperties.Name="Buy me a coffee" AutomationProperties.HelpText="Öffnet GitHub Sponsors für Andreas Böhler im Browser">
+              ToolTip="{x:Static local:UiText.Support}"
+              AutomationProperties.Name="Buy me a coffee" AutomationProperties.HelpText="{x:Static local:UiText.SupportHint}">
        <StackPanel Orientation="Horizontal">
         <Path Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center" Stroke="#FFCB55" StrokeThickness="1.45"
               StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
@@ -133,15 +133,15 @@
       </Button>
      </StackPanel>
      <StackPanel x:Name="NavigationLinks">
-      <Button x:Name="HomeTab" Style="{StaticResource Nav}" Tag="&#xE80F;" Content="Übersicht" Click="PageClick"/>
-      <Button x:Name="LibraryTab" Style="{StaticResource Nav}" Tag="&#xEB9F;" Content="Mediathek" Click="PageClick"/>
-      <Button x:Name="SendTab" Style="{StaticResource Nav}" Tag="&#xE724;" Content="An iPhone senden" Click="PageClick"/>
-      <Button x:Name="HistoryTab" Style="{StaticResource Nav}" Tag="&#xE81C;" Content="Verlauf" Click="PageClick"/>
+      <Button x:Name="HomeTab" Style="{StaticResource Nav}" Tag="&#xE80F;" Content="{x:Static local:UiText.Overview}" Click="PageClick"/>
+      <Button x:Name="LibraryTab" Style="{StaticResource Nav}" Tag="&#xEB9F;" Content="{x:Static local:UiText.Library}" Click="PageClick"/>
+      <Button x:Name="SendTab" Style="{StaticResource Nav}" Tag="&#xE724;" Content="{x:Static local:UiText.SendToIPhone}" Click="PageClick"/>
+      <Button x:Name="HistoryTab" Style="{StaticResource Nav}" Tag="&#xE81C;" Content="{x:Static local:UiText.History}" Click="PageClick"/>
       <Separator x:Name="SourceDivider" Background="{StaticResource Line}" Margin="5,20,5,16"/>
-      <TextBlock Text="QUELLEN" FontWeight="SemiBold" FontSize="11" Foreground="#A1A1B0" Margin="13,0,0,7"/>
-      <Button x:Name="AppleNav" Style="{StaticResource Nav}" Tag="&#xE8EA;" Content="Apple-Originale" Click="AppleClick" ToolTip="USB über Apple-Geräte mit Suche nach fertig bearbeiteten Bildern"/>
-      <Button x:Name="WpdNav" Style="{StaticResource Nav}" Tag="&#xE88E;" Content="Windows-USB" Click="WpdClick" ToolTip="Kopieren oder geprüftes Verschieben über Windows Portable Devices"/>
-      <Button Style="{StaticResource Nav}" Tag="&#xE8E5;" Content="Ordner öffnen" Click="LocalClick"/>
+      <TextBlock Text="{x:Static local:UiText.Sources}" FontWeight="SemiBold" FontSize="11" Foreground="#A1A1B0" Margin="13,0,0,7"/>
+      <Button x:Name="AppleNav" Style="{StaticResource Nav}" Tag="&#xE8EA;" Content="{x:Static local:UiText.AppleOriginals}" Click="AppleClick" ToolTip="{x:Static local:UiText.AppleTip}"/>
+      <Button x:Name="WpdNav" Style="{StaticResource Nav}" Tag="&#xE88E;" Content="{x:Static local:UiText.WindowsUsb}" Click="WpdClick" ToolTip="{x:Static local:UiText.WindowsTip}"/>
+      <Button Style="{StaticResource Nav}" Tag="&#xE8E5;" Content="{x:Static local:UiText.OpenFolder}" Click="LocalClick"/>
      </StackPanel>
     </DockPanel>
    </Border>
@@ -167,27 +167,27 @@
        <StackPanel VerticalAlignment="Bottom" Margin="22,0,16,19">
         <StackPanel Orientation="Horizontal">
          <Ellipse x:Name="Signal" Fill="#F5BA7A" Height="9" Width="9" Margin="0,1,9,0"/>
-         <TextBlock x:Name="SourceText" FontSize="14" FontWeight="SemiBold" Text="Kein iPhone verbunden" />
+         <TextBlock x:Name="SourceText" FontSize="14" FontWeight="SemiBold" Text="{x:Static local:UiText.Disconnected}" />
         </StackPanel>
-        <TextBlock x:Name="HeroTitle" FontSize="34" FontWeight="Bold" TextWrapping="Wrap" Margin="0,3,0,4">iPhone verbinden</TextBlock>
-        <TextBlock x:Name="HeroText" Foreground="#D7D8E0" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left" LineHeight="21" Margin="0,0,3,21">Per USB anschließen, entsperren und diesem PC vertrauen.</TextBlock>
+        <TextBlock x:Name="HeroTitle" FontSize="34" FontWeight="Bold" TextWrapping="Wrap" Margin="0,3,0,4" Text="{x:Static local:UiText.Connect}"/>
+        <TextBlock x:Name="HeroText" Foreground="#D7D8E0" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left" LineHeight="21" Margin="0,0,3,21" Text="{x:Static local:UiText.ConnectTip}"/>
         <WrapPanel>
-         <Button Style="{StaticResource Primary}" x:Name="MainAction" Click="MainClick" Margin="0,0,10,5"><StackPanel Orientation="Horizontal"><TextBlock x:Name="ActionIcon" Style="{StaticResource Symbol}" Text="&#xE88E;"/><TextBlock x:Name="ActionText" Text="iPhone einlesen"/></StackPanel></Button>
-         <Button x:Name="SecondaryAction" MinHeight="41" Margin="0,0,0,5" Content="Ordner öffnen" Click="SecondaryClick"/>
+         <Button Style="{StaticResource Primary}" x:Name="MainAction" Click="MainClick" Margin="0,0,10,5"><StackPanel Orientation="Horizontal"><TextBlock x:Name="ActionIcon" Style="{StaticResource Symbol}" Text="&#xE88E;"/><TextBlock x:Name="ActionText" Text="{x:Static local:UiText.ScanIPhone}"/></StackPanel></Button>
+         <Button x:Name="SecondaryAction" MinHeight="41" Margin="0,0,0,5" Content="{x:Static local:UiText.OpenFolder}" Click="SecondaryClick"/>
         </WrapPanel>
        </StackPanel>
       </Grid>
       <Grid Grid.Row="1" Margin="5,7,0,0">
        <Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition/></Grid.RowDefinitions>
-       <TextBlock x:Name="StripTitle" Style="{StaticResource H2}" Text="Vor dem Import" />
-       <Button Style="{StaticResource Link}" x:Name="StripLink" VerticalAlignment="Center" HorizontalAlignment="Right" Click="StripClick">Hinweise</Button>
+       <TextBlock x:Name="StripTitle" Style="{StaticResource H2}" Text="{x:Static local:UiText.BeforeImport}" />
+       <Button Style="{StaticResource Link}" x:Name="StripLink" VerticalAlignment="Center" HorizontalAlignment="Right" Click="StripClick" Content="{x:Static local:UiText.Tips}"/>
        <Border Grid.Row="1" x:Name="HelpBox" Style="{StaticResource Card}" Padding="18,12">
         <Grid>
          <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
          <TextBlock Style="{StaticResource Symbol}" FontSize="26" Foreground="{StaticResource Accent}" Text="&#xE8B7;" Margin="1,0,18,0"/>
          <StackPanel Grid.Column="1" VerticalAlignment="Center">
-          <TextBlock Text="Originale und Bearbeitungen" FontWeight="SemiBold" Margin="0,0,0,4"/>
-          <TextBlock Style="{StaticResource Note}" Text="Der Apple-Modus sucht auch nach fertigen Bearbeitungen. Wähle auf dem iPhone „Originale behalten“, um Umwandlungen zu vermeiden."/>
+          <TextBlock Text="{x:Static local:UiText.OriginalsEdits}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+          <TextBlock Style="{StaticResource Note}" Text="{x:Static local:UiText.AppleIntro}"/>
          </StackPanel>
         </Grid>
        </Border>
@@ -210,38 +210,38 @@
       <StackPanel>
        <Border Style="{StaticResource Card}">
         <StackPanel>
-         <TextBlock Style="{StaticResource H2}" Text="Übertragung" Margin="0,0,0,18"/>
-         <DockPanel Margin="1,8"><TextBlock Text="&#xEB9F;" Style="{StaticResource Symbol}"/><TextBlock Text="Fotos"/><TextBlock x:Name="Photos" Text="–" HorizontalAlignment="Right"/></DockPanel>
+         <TextBlock Style="{StaticResource H2}" Text="{x:Static local:UiText.Transfer}" Margin="0,0,0,18"/>
+         <DockPanel Margin="1,8"><TextBlock Text="&#xEB9F;" Style="{StaticResource Symbol}"/><TextBlock Text="{x:Static local:UiText.Photos}"/><TextBlock x:Name="Photos" Text="–" HorizontalAlignment="Right"/></DockPanel>
          <DockPanel Margin="1,10"><TextBlock Text="&#xE7C8;" Style="{StaticResource Symbol}"/><TextBlock Text="Live Photos"/><TextBlock x:Name="Live" Text="–" HorizontalAlignment="Right"/></DockPanel>
          <DockPanel Margin="1,10"><TextBlock Text="&#xE714;" Style="{StaticResource Symbol}"/><TextBlock Text="Videos"/><TextBlock x:Name="Videos" Text="–" HorizontalAlignment="Right"/></DockPanel>
-         <DockPanel Margin="1,8" x:Name="MoreRow" Visibility="Collapsed"><TextBlock Text="&#xE8A5;" Style="{StaticResource Symbol}"/><TextBlock Text="Weitere"/><TextBlock x:Name="Other" HorizontalAlignment="Right"/></DockPanel>
+         <DockPanel Margin="1,8" x:Name="MoreRow" Visibility="Collapsed"><TextBlock Text="&#xE8A5;" Style="{StaticResource Symbol}"/><TextBlock Text="{x:Static local:UiText.Other}"/><TextBlock x:Name="Other" HorizontalAlignment="Right"/></DockPanel>
          <Separator Background="{StaticResource Line}" Margin="0,15,0,13"/>
          <DockPanel>
-          <Button Style="{StaticResource Link}" DockPanel.Dock="Right" Click="ChooseTarget" Content="Ändern"/>
-          <TextBlock Text="&#xE8B7;" Style="{StaticResource Symbol}"/><TextBlock Text="Zielordner" FontWeight="SemiBold"/>
+          <Button Style="{StaticResource Link}" DockPanel.Dock="Right" Click="ChooseTarget" Content="{x:Static local:UiText.Change}"/>
+          <TextBlock Text="&#xE8B7;" Style="{StaticResource Symbol}"/><TextBlock Text="{x:Static local:UiText.Destination}" FontWeight="SemiBold"/>
          </DockPanel>
          <TextBlock x:Name="Destination" Margin="1,6,0,3" Foreground="#D1D1D9" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
          <TextBlock x:Name="SpaceInfo" Style="{StaticResource Note}"/>
          <Border Background="#26262D" CornerRadius="9" Margin="0,19,0,11" Padding="3">
           <UniformGrid Rows="1">
-           <RadioButton x:Name="CopyMode" Style="{StaticResource Choice}" Content="Kopieren" IsChecked="True" Checked="ModeChanged"/>
-           <RadioButton x:Name="MoveMode" Style="{StaticResource Choice}" Content="Verschieben" Checked="ModeChanged" IsEnabled="False"/>
+           <RadioButton x:Name="CopyMode" Style="{StaticResource Choice}" Content="{x:Static local:UiText.Copy}" IsChecked="True" Checked="ModeChanged"/>
+           <RadioButton x:Name="MoveMode" Style="{StaticResource Choice}" Content="{x:Static local:UiText.Move}" Checked="ModeChanged" IsEnabled="False"/>
           </UniformGrid>
          </Border>
          <DockPanel Margin="0,5">
           <TextBlock Style="{StaticResource Symbol}" Text="&#xEA18;" Foreground="{StaticResource Good}"/>
-          <TextBlock Style="{StaticResource Note}" x:Name="SafetyNote" Text="Kopien prüfen. Originale behalten."/>
+          <TextBlock Style="{StaticResource Note}" x:Name="SafetyNote" Text="{x:Static local:UiText.KeepOriginals}"/>
          </DockPanel>
         </StackPanel>
        </Border>
        <Border Style="{StaticResource Card}" Margin="0,14,0,0">
         <StackPanel>
-         <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Symbol}" Text="&#xE724;"/><TextBlock Style="{StaticResource H2}" Text="An iPhone senden"/></StackPanel>
-         <TextBlock Style="{StaticResource Note}" Text="Mit LocalSend im selben WLAN" Margin="0,7,0,18"/>
-         <Button Click="SelectFiles" Content="Dateien wählen" Background="#25252C" BorderBrush="#777780"/>
+         <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Symbol}" Text="&#xE724;"/><TextBlock Style="{StaticResource H2}" Text="{x:Static local:UiText.SendToIPhone}"/></StackPanel>
+         <TextBlock Style="{StaticResource Note}" Text="{x:Static local:UiText.SameWifi}" Margin="0,7,0,18"/>
+         <Button Click="SelectFiles" Content="{x:Static local:UiText.ChooseFiles}" Background="#25252C" BorderBrush="#777780"/>
         </StackPanel>
        </Border>
-       <Button x:Name="OpenArchive" Style="{StaticResource Link}" HorizontalAlignment="Left" Margin="2,12,0,0" Click="BrowseArchive" Content="Ziel im Explorer öffnen"/>
+       <Button x:Name="OpenArchive" Style="{StaticResource Link}" HorizontalAlignment="Left" Margin="2,12,0,0" Click="BrowseArchive" Content="{x:Static local:UiText.OpenDestination}"/>
       </StackPanel>
      </ScrollViewer>
     </Grid>
@@ -249,19 +249,19 @@
      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
      <Grid Margin="0,0,0,13">
       <Grid.ColumnDefinitions><ColumnDefinition MinWidth="155"/><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
-      <TextBlock Text="Mediathek" Style="{StaticResource H1}" VerticalAlignment="Center"/>
+      <TextBlock Text="{x:Static local:UiText.Library}" Style="{StaticResource H1}" VerticalAlignment="Center"/>
       <Border Grid.Column="1" Background="#22232B" CornerRadius="10" Padding="3">
        <StackPanel Orientation="Horizontal">
-        <RadioButton x:Name="YearsView" Tag="&#xE80A;" Style="{StaticResource ViewChoice}" Content="Jahre" Checked="ViewChanged"/>
-        <RadioButton x:Name="MonthsView" Tag="&#xE787;" Style="{StaticResource ViewChoice}" Content="Monate" Checked="ViewChanged"/>
-        <RadioButton x:Name="GridView" Tag="&#xE8A9;" Style="{StaticResource ViewChoice}" Content="Raster" Checked="ViewChanged"/>
-        <RadioButton x:Name="ListView" Tag="&#xEA37;" Style="{StaticResource ViewChoice}" Content="Liste" Checked="ViewChanged" IsChecked="True"/>
+        <RadioButton x:Name="YearsView" Tag="&#xE80A;" Style="{StaticResource ViewChoice}" Content="{x:Static local:UiText.Years}" Checked="ViewChanged"/>
+        <RadioButton x:Name="MonthsView" Tag="&#xE787;" Style="{StaticResource ViewChoice}" Content="{x:Static local:UiText.Months}" Checked="ViewChanged"/>
+        <RadioButton x:Name="GridView" Tag="&#xE8A9;" Style="{StaticResource ViewChoice}" Content="{x:Static local:UiText.Grid}" Checked="ViewChanged"/>
+        <RadioButton x:Name="ListView" Tag="&#xEA37;" Style="{StaticResource ViewChoice}" Content="{x:Static local:UiText.List}" Checked="ViewChanged" IsChecked="True"/>
        </StackPanel>
       </Border>
       <Grid Grid.Column="2" MaxWidth="240" Margin="14,0,0,0">
-       <TextBox x:Name="Query" Height="37" Padding="33,6,8,6" TextChanged="FilterChanged" ToolTip="Nach Datei oder Ordner suchen" AutomationProperties.Name="Mediathek durchsuchen"/>
+       <TextBox x:Name="Query" Height="37" Padding="33,6,8,6" TextChanged="FilterChanged" ToolTip="{x:Static local:UiText.SearchHint}" AutomationProperties.Name="{x:Static local:UiText.SearchLibrary}"/>
        <TextBlock Text="&#xE721;" Style="{StaticResource Symbol}" Foreground="{StaticResource Dim}" FontSize="15" HorizontalAlignment="Left" Margin="11,0,0,0" IsHitTestVisible="False"/>
-       <TextBlock Text="Suchen" Foreground="{StaticResource Dim}" Margin="34,0,0,0" IsHitTestVisible="False">
+       <TextBlock Text="{x:Static local:UiText.Search}" Foreground="{StaticResource Dim}" Margin="34,0,0,0" IsHitTestVisible="False">
         <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
          <Setter Property="Visibility" Value="Collapsed"/>
          <Style.Triggers><DataTrigger Binding="{Binding Text,ElementName=Query}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
@@ -270,13 +270,13 @@
       </Grid>
      </Grid>
      <WrapPanel Grid.Row="1" Margin="0,0,0,6" x:Name="Filters">
-      <RadioButton Style="{StaticResource Choice}" IsChecked="True" Content="Alle" Checked="FilterChosen"/>
-      <RadioButton Style="{StaticResource Choice}" Content="Fotos" Checked="FilterChosen"/>
-      <RadioButton Style="{StaticResource Choice}" Content="Live Photos" Checked="FilterChosen"/>
-      <RadioButton Style="{StaticResource Choice}" Content="Videos" Checked="FilterChosen"/>
-      <RadioButton Style="{StaticResource Choice}" Content="Bearbeitet" Checked="FilterChosen"/>
-      <RadioButton Style="{StaticResource Choice}" Content="Ohne Fassung" Checked="FilterChosen"/>
-      <RadioButton Style="{StaticResource Choice}" Content="Weitere" Checked="FilterChosen"/>
+      <RadioButton Style="{StaticResource Choice}" IsChecked="True" Content="{x:Static local:UiText.All}" Tag="all" Checked="FilterChosen"/>
+      <RadioButton Style="{StaticResource Choice}" Content="{x:Static local:UiText.Photos}" Tag="photo" Checked="FilterChosen"/>
+      <RadioButton Style="{StaticResource Choice}" Content="Live Photos" Tag="live" Checked="FilterChosen"/>
+      <RadioButton Style="{StaticResource Choice}" Content="Videos" Tag="video" Checked="FilterChosen"/>
+      <RadioButton Style="{StaticResource Choice}" Content="{x:Static local:UiText.Edited}" Tag="edited" Checked="FilterChosen"/>
+      <RadioButton Style="{StaticResource Choice}" Content="{x:Static local:UiText.NoRender}" Tag="missing" Checked="FilterChosen"/>
+      <RadioButton Style="{StaticResource Choice}" Content="{x:Static local:UiText.Other}" Tag="other" Checked="FilterChosen"/>
      </WrapPanel>
      <Grid Grid.Row="2">
       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition x:Name="InspectorColumn" Width=".48*" MinWidth="280" MaxWidth="380"/></Grid.ColumnDefinitions>
@@ -284,14 +284,14 @@
        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
        <WrapPanel Margin="0,1,0,9">
         <StackPanel x:Name="PeriodBar" Orientation="Horizontal" Margin="0,0,10,0" Visibility="Collapsed">
-         <Button x:Name="ResetPeriod" Style="{StaticResource Link}" Content="Alle Zeiträume" Click="ClearPeriod"/>
+         <Button x:Name="ResetPeriod" Style="{StaticResource Link}" Content="{x:Static local:UiText.AllDates}" Click="ClearPeriod"/>
          <TextBlock Text="&#xE76C;" Style="{StaticResource Symbol}" Foreground="{StaticResource Dim}" Margin="4,0,7,0" FontSize="11"/>
          <TextBlock x:Name="PeriodTitle" FontWeight="SemiBold" FontSize="15"/>
         </StackPanel>
         <TextBlock x:Name="MatchCount" Foreground="{StaticResource Dim}" Margin="3,0,13,0" FontSize="13"/>
         <StackPanel Orientation="Horizontal">
-         <Button x:Name="PickVisible" Content="Nur sichtbare auswählen" Style="{StaticResource Link}" Click="SelectVisible" FontSize="13" ToolTip="Ersetzt die gesamte Auswahl durch die aktuellen Treffer"/>
-         <Button x:Name="PickNone" Content="Auswahl aufheben" Style="{StaticResource Link}" Margin="8,0,0,0" Click="SelectNone" FontSize="13" ToolTip="Entfernt alle Häkchen, auch bei ausgeblendeten Medien"/>
+         <Button x:Name="PickVisible" Content="{x:Static local:UiText.VisibleOnly}" Style="{StaticResource Link}" Click="SelectVisible" FontSize="13" ToolTip="{x:Static local:UiText.VisibleTip}"/>
+         <Button x:Name="PickNone" Content="{x:Static local:UiText.Deselect}" Style="{StaticResource Link}" Margin="8,0,0,0" Click="SelectNone" FontSize="13" ToolTip="{x:Static local:UiText.DeselectTip}"/>
         </StackPanel>
        </WrapPanel>
        <ListBox x:Name="AssetsList" Grid.Row="1" SelectionChanged="DetailsChanged">
@@ -324,14 +324,14 @@
         </DataTemplate></ListBox.ItemTemplate>
        </ListBox>
        <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" x:Name="EmptyLibrary">
-        <TextBlock Style="{StaticResource H2}" x:Name="EmptyHint" HorizontalAlignment="Center" Margin="0,0,0,18">Noch keine Quelle eingelesen</TextBlock>
-        <Button x:Name="EmptyAction" Content="Quelle wählen" Click="ResetLibrary"/>
+        <TextBlock Style="{StaticResource H2}" x:Name="EmptyHint" HorizontalAlignment="Center" Margin="0,0,0,18" Text="{x:Static local:UiText.NoSource}"/>
+        <Button x:Name="EmptyAction" Content="{x:Static local:UiText.ChooseSource}" Click="ResetLibrary"/>
        </StackPanel>
       </Grid>
       <Border x:Name="InspectorPanel" Grid.Column="1" Style="{StaticResource Card}" Padding="15">
        <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel x:Name="Inspector">
-         <TextBlock Style="{StaticResource H2}" Text="Dateidetails" Margin="0,0,0,14"/>
+         <TextBlock Style="{StaticResource H2}" Text="{x:Static local:UiText.FileDetails}" Margin="0,0,0,14"/>
          <Grid Height="152" Background="#22232B">
           <ContentControl x:Name="DefaultPreview" Content="{Binding}" ContentTemplate="{StaticResource Thumbnail}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
           <Image x:Name="ExactPreview" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
@@ -339,7 +339,7 @@
          <Border x:Name="CompareBar" Visibility="Collapsed" Background="#24242C" Margin="0,10,0,0" CornerRadius="7" Padding="2">
           <UniformGrid Rows="1">
            <RadioButton x:Name="OriginalChoice" Content="Original" Checked="PreviewChoice" Style="{StaticResource Choice}"/>
-           <RadioButton x:Name="EditedChoice" Content="Bearbeitet" Checked="PreviewChoice" Style="{StaticResource Choice}"/>
+           <RadioButton x:Name="EditedChoice" Content="{x:Static local:UiText.Edited}" Checked="PreviewChoice" Style="{StaticResource Choice}"/>
           </UniformGrid>
          </Border>
          <TextBlock x:Name="PreviewStatus" Style="{StaticResource Note}" Margin="0,5,0,0"/>
@@ -354,15 +354,15 @@
           </StackPanel></DataTemplate></ItemsControl.ItemTemplate>
          </ItemsControl>
          <TextBlock Text="{Binding EditNote}" Style="{StaticResource Note}" Margin="0,3,0,12"/>
-         <Button x:Name="OpenPreview" Click="ViewFile">Datei öffnen</Button>
+         <Button x:Name="OpenPreview" Click="ViewFile" Content="{x:Static local:UiText.OpenFile}"/>
         </StackPanel>
        </ScrollViewer>
       </Border>
      </Grid>
      <Border Grid.Row="3" Style="{StaticResource Card}" Padding="15,12" Margin="0,13,0,0">
       <DockPanel>
-       <Button x:Name="LibraryImport" Content="Auf PC kopieren" DockPanel.Dock="Right" Style="{StaticResource Primary}" Click="CopyClick"/>
-       <Button x:Name="LibrarySend" Content="An iPhone senden" DockPanel.Dock="Right" Margin="0,0,10,0" Click="SendSelection"/>
+       <Button x:Name="LibraryImport" Content="{x:Static local:UiText.CopyToPc}" DockPanel.Dock="Right" Style="{StaticResource Primary}" Click="CopyClick"/>
+       <Button x:Name="LibrarySend" Content="{x:Static local:UiText.SendToIPhone}" DockPanel.Dock="Right" Margin="0,0,10,0" Click="SendSelection"/>
        <StackPanel VerticalAlignment="Center">
         <TextBlock x:Name="Picked" FontWeight="SemiBold" TextWrapping="Wrap"/>
         <TextBlock x:Name="HiddenCount" FontSize="13" Foreground="#FFCA8E" Visibility="Collapsed" TextWrapping="Wrap"/>
@@ -373,8 +373,8 @@
     </Grid>
     <local:SendView x:Name="Send" Visibility="Collapsed" Margin="2,-1,2,0"/>
     <DockPanel x:Name="History" Visibility="Collapsed">
-     <TextBlock Style="{StaticResource H1}" DockPanel.Dock="Top" Text="Verlauf" Margin="0,0,0,20"/>
-     <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Note}" Margin="0,14" Text="Für jeden Import liegt im Zielordner unter .lichtkaje ein Prüfprotokoll mit Dateinamen und SHA-256-Prüfsummen."/>
+     <TextBlock Style="{StaticResource H1}" DockPanel.Dock="Top" Text="{x:Static local:UiText.History}" Margin="0,0,0,20"/>
+     <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Note}" Margin="0,14" Text="{x:Static local:UiText.JournalHint}"/>
      <ListBox x:Name="HistoryList"><ListBox.ItemTemplate><DataTemplate>
       <StackPanel Margin="0,8"><TextBlock Text="{Binding Time}" Foreground="{StaticResource Accent}" FontSize="12"/>
        <TextBlock Text="{Binding Title}" FontSize="17" Margin="0,6" FontWeight="SemiBold" TextWrapping="Wrap"/>
@@ -384,29 +384,38 @@
     </DockPanel>
     <ScrollViewer x:Name="Settings" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
      <StackPanel MaxWidth="840" HorizontalAlignment="Left" Margin="0,0,20,0">
-      <TextBlock Style="{StaticResource H1}" Text="Einstellungen" Margin="0,0,0,18"/>
+      <TextBlock Style="{StaticResource H1}" Text="{x:Static local:UiText.Settings}" Margin="0,0,0,18"/>
+      <Border Style="{StaticResource Card}" Margin="0,0,0,14"><StackPanel>
+       <TextBlock Style="{StaticResource H2}" Text="{x:Static local:UiText.LanguageTitle}"/>
+       <WrapPanel Margin="0,10,0,0">
+        <RadioButton x:Name="LanguageSystem" Content="{x:Static local:UiText.SystemDefault}" Style="{StaticResource Choice}" Checked="LanguageChanged"/>
+        <RadioButton x:Name="LanguageGerman" Content="Deutsch" Style="{StaticResource Choice}" Checked="LanguageChanged"/>
+        <RadioButton x:Name="LanguageEnglish" Content="English" Style="{StaticResource Choice}" Checked="LanguageChanged"/>
+       </WrapPanel>
+       <TextBlock x:Name="LanguageNotice" Style="{StaticResource Note}" Visibility="Collapsed" Margin="0,10,0,0" Text="{x:Static local:UiText.RestartHint}"/>
+      </StackPanel></Border>
       <Border Style="{StaticResource Card}"><StackPanel>
-       <TextBlock Style="{StaticResource H2}" Text="Archiv auf dem PC"/>
+       <TextBlock Style="{StaticResource H2}" Text="{x:Static local:UiText.PcArchive}"/>
        <TextBlock x:Name="SettingsTarget" TextWrapping="Wrap" Margin="0,10,0,14"/>
-       <WrapPanel><Button Click="ChooseTarget" Content="Zielordner ändern"/><Button Click="BrowseArchive" Content="Im Explorer öffnen" Margin="10,0"/></WrapPanel>
+       <WrapPanel><Button Click="ChooseTarget" Content="{x:Static local:UiText.ChangeDestination}"/><Button Click="BrowseArchive" Content="{x:Static local:UiText.OpenExplorer}" Margin="10,0"/></WrapPanel>
       </StackPanel></Border>
       <Border Style="{StaticResource Card}" Margin="0,14"><StackPanel>
-       <TextBlock Style="{StaticResource H2}" Text="USB-Modus beim Einlesen"/>
+       <TextBlock Style="{StaticResource H2}" Text="{x:Static local:UiText.UsbMode}"/>
        <WrapPanel Margin="0,14">
-        <RadioButton x:Name="PreferApple" Content="Apple-Originale" Style="{StaticResource Choice}" IsChecked="True" Checked="SourceModeChanged"/>
-        <RadioButton x:Name="PreferWindows" Content="Windows-USB" Style="{StaticResource Choice}" Checked="SourceModeChanged"/>
+        <RadioButton x:Name="PreferApple" Content="{x:Static local:UiText.AppleOriginals}" Style="{StaticResource Choice}" IsChecked="True" Checked="SourceModeChanged"/>
+        <RadioButton x:Name="PreferWindows" Content="{x:Static local:UiText.WindowsUsb}" Style="{StaticResource Choice}" Checked="SourceModeChanged"/>
        </WrapPanel>
-       <TextBlock Text="Apple-Originale" FontWeight="SemiBold"/>
-       <TextBlock Style="{StaticResource Note}" Margin="0,5,0,15" Text="Liest lokale Originale und sucht zusätzlich nach gespeicherten Bearbeitungen. Dafür müssen die Apple-USB-Treiber installiert sein. Dieser Modus kopiert nur."/>
-       <TextBlock Text="Windows-USB" FontWeight="SemiBold"/>
-       <TextBlock Style="{StaticResource Note}" Margin="0,5,0,3" Text="Verwendet die Dateien, die Windows vom iPhone erhält. Verschieben ist nur möglich, wenn der Treiber es zulässt. Lichtkaje prüft die Kopien und fragt vor dem Entfernen nach. Bei iCloud-Fotos betrifft das Löschen auch synchronisierte Geräte."/>
+       <TextBlock Text="{x:Static local:UiText.AppleOriginals}" FontWeight="SemiBold"/>
+       <TextBlock Style="{StaticResource Note}" Margin="0,5,0,15" Text="{x:Static local:UiText.AppleInfo}"/>
+       <TextBlock Text="{x:Static local:UiText.WindowsUsb}" FontWeight="SemiBold"/>
+       <TextBlock Style="{StaticResource Note}" Margin="0,5,0,3" Text="{x:Static local:UiText.WindowsInfo}"/>
       </StackPanel></Border>
       <Border Style="{StaticResource Card}"><StackPanel>
-       <TextBlock Style="{StaticResource H2}" Text="Bearbeitungen und Live Photos"/>
-       <TextBlock Style="{StaticResource Note}" Margin="0,9,0,10" Text="Auf dem iPhone unter Einstellungen → Apps → Fotos → Auf Mac oder PC übertragen „Originale behalten“ auswählen. Nur in iCloud vorhandene Originale zuerst herunterladen. USB kann nur erreichbare Dateien sichern."/>
-       <TextBlock Style="{StaticResource Note}" Text="Die sichtbare Fassung enthält beispielsweise Zuschnitt und Filter. AAE-Dateien speichern Änderungsdaten. Lichtkaje wendet diese nicht selbst an. Für nachträglich verstellbare Regler die Aufnahme in Apple Fotos behalten."/>
+       <TextBlock Style="{StaticResource H2}" Text="{x:Static local:UiText.EditsAndLive}"/>
+       <TextBlock Style="{StaticResource Note}" Margin="0,9,0,10" Text="{x:Static local:UiText.PhoneSettings}"/>
+       <TextBlock Style="{StaticResource Note}" Text="{x:Static local:UiText.EditsHint}"/>
       </StackPanel></Border>
-      <TextBlock Style="{StaticResource Note}" Margin="0,16" Text="Lichtkaje 0.3.1  ·  Windows x64  ·  USB und LocalSend v2"/>
+      <TextBlock Style="{StaticResource Note}" Margin="0,16" Text="{x:Static local:UiText.VersionLine}"/>
      </StackPanel>
     </ScrollViewer>
    </Grid>
@@ -418,7 +427,7 @@
      <TextBlock x:Name="WorkDetail" Style="{StaticResource Note}" Margin="0,12,0,13" MaxHeight="100"/>
      <ProgressBar x:Name="Bar" Height="6" Foreground="{StaticResource Accent}" Background="#383A44" BorderThickness="0"/>
      <TextBlock Style="{StaticResource Note}" x:Name="WorkStatus" Margin="0,10,0,16"/>
-     <Button x:Name="StopButton" HorizontalAlignment="Right" Content="Abbrechen" Click="CancelWork"/>
+     <Button x:Name="StopButton" HorizontalAlignment="Right" Content="{x:Static local:UiText.Cancel}" Click="CancelWork"/>
     </StackPanel>
    </Border>
   </Border>
